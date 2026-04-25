@@ -51,52 +51,57 @@ class TheStatsApiService
 
     return $response->json();
 }
-public function paginate(string $endpoint, array $query, callable $callback): void
-{
-    $page = 1;
+    public function paginate(string $endpoint, array $query, callable $callback): void
+    {
+        $page = 1;
 
-    do {
-        $response = $this->get($endpoint, array_merge($query, [
-            'page' => $page
-        ]));
+        do {
+            $response = $this->get($endpoint, array_merge($query, [
+                'page' => $page
+            ]));
 
-        $data = $response['data'] ?? [];
-        $meta = $response['meta'] ?? [];
+            $data = $response['data'] ?? [];
+            $meta = $response['meta'] ?? [];
 
-        foreach ($data as $item) {
-            $callback($item);
-        }
+            foreach ($data as $item) {
+                $callback($item);
+            }
 
-        $totalPages = $meta['total_pages'] ?? 1;
+            $totalPages = $meta['total_pages'] ?? 1;
 
-        Log::info("Importando página {$page}/{$totalPages}");
+            Log::info("Importando página {$page}/{$totalPages}");
 
-        $page++;
+            $page++;
 
-    } while ($page <= $totalPages);
-}
+        } while ($page <= $totalPages);
+    }
 
-public function getCompetitions(callable $callback): void
-{
-    $this->paginate('/football/competitions', [], $callback);
-}
+    public function getCompetitions(callable $callback): void
+    {
+        $this->paginate('/football/competitions', [], $callback);
+    }
 
-public function getTeamsByCompetition(string $competitionId, callable $callback): void
-{
-    $this->paginate('/football/teams', [
-        'competition_id' => $competitionId
-    ], $callback);
-}
+    public function getTeamsByCompetition(string $competitionId, callable $callback): void
+    {
+        $this->paginate('/football/teams', [
+            'competition_id' => $competitionId
+        ], $callback);
+    }
 
-public function getMatchesByCompetition(string $competitionId, callable $callback): void
-{
-    $this->paginate('/football/matches', [
-        'competition_id' => $competitionId
-    ], $callback);
-}
+    public function getMatchesByCompetition(string $competitionId, callable $callback): void
+    {
+        $this->paginate('/football/matches', [
+            'competition_id' => $competitionId
+        ], $callback);
+    }
 
-public function getMatchStats(string $matchId): array
-{
-    return $this->get("/football/matches/{$matchId}/stats");
-}
+    public function getMatchStats(string $matchId): array
+    {
+        return $this->get("/football/matches/{$matchId}/stats");
+    }
+
+    public function getSeasonsByCompetition(string $competitionId, callable $callback): void
+    {
+        $this->paginate("/football/competitions/{$competitionId}/seasons", [], $callback);
+    }
 }
