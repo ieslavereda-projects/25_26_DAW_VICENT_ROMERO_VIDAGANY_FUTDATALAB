@@ -39,4 +39,8 @@ class Team extends Model
     {
         return $this->hasMany(TeamMatchStat::class);
     }
+    public function seasons()
+    {
+        return $this->belongsToMany(Season::class, 'team_season');
+    }
 }

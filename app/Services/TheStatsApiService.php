@@ -46,7 +46,11 @@ class TheStatsApiService
             'body' => $response->body(),
         ]);
 
-        throw new \Exception('Error en API externa');
+        throw new \Exception(
+            'Error en API externa. Endpoint: ' . $endpoint .
+            ' Status: ' . $response->status() .
+            ' Body: ' . $response->body()
+        );
     }
 
     return $response->json();
@@ -103,5 +107,13 @@ class TheStatsApiService
     public function getSeasonsByCompetition(string $competitionId, callable $callback): void
     {
         $this->paginate("/football/competitions/{$competitionId}/seasons", [], $callback);
+    }
+
+    public function getTeamsBySeason(string $seasonId, string $competitionId, callable $callback): void
+    {
+        $this->paginate('/football/teams', [
+            'competition_id' => $competitionId,
+            'season_id' => $seasonId,
+        ], $callback);
     }
 }
