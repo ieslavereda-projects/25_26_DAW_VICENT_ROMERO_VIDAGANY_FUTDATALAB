@@ -15,9 +15,6 @@ return new class extends Migration
             $table->id();
             $table->string('thestatsapi_id')->unique();
 
-            $table->foreignId('competition_id')->nullable()
-                ->constrained()->nullOnDelete();
-
             $table->string('name');
             $table->string('short_name')->nullable();
             $table->string('country')->nullable();

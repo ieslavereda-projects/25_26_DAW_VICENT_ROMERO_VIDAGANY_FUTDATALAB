@@ -16,6 +16,9 @@ return new class extends Migration
 
             $table->foreignId('player_id')->constrained()->cascadeOnDelete();
             $table->foreignId('competition_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('team_id')->nullable()
+                ->constrained()
+                ->nullOnDelete();
 
             $table->integer('matches_played')->nullable();
             $table->integer('goals')->nullable();
