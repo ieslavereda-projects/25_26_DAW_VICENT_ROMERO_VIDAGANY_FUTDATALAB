@@ -11,10 +11,22 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('import_runs', function (Blueprint $table) {
-            $table->id();
-            $table->timestamps();
-        });
+            Schema::create('import_runs', function (Blueprint $table) {
+                $table->id();
+                $table->string('type');
+                $table->string('status')->default('running');
+
+                $table->integer('processed')->default(0);
+                $table->integer('created')->default(0);
+                $table->integer('updated')->default(0);
+                $table->integer('errors')->default(0);
+
+                $table->timestamp('started_at');
+                $table->timestamp('finished_at')->nullable();
+
+                $table->text('message')->nullable();
+                $table->timestamps();
+            });
     }
 
     /**

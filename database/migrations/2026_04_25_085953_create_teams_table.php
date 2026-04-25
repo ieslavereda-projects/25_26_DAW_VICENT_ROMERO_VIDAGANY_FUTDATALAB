@@ -13,6 +13,16 @@ return new class extends Migration
     {
         Schema::create('teams', function (Blueprint $table) {
             $table->id();
+            $table->string('thestatsapi_id')->unique();
+
+            $table->foreignId('competition_id')->nullable()
+                ->constrained()->nullOnDelete();
+
+            $table->string('name');
+            $table->string('short_name')->nullable();
+            $table->string('country')->nullable();
+            $table->string('logo_url')->nullable();
+
             $table->timestamps();
         });
     }

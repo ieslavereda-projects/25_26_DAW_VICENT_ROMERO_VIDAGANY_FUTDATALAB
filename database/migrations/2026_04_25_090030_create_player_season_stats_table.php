@@ -13,7 +13,20 @@ return new class extends Migration
     {
         Schema::create('player_season_stats', function (Blueprint $table) {
             $table->id();
+
+            $table->foreignId('player_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('competition_id')->constrained()->cascadeOnDelete();
+
+            $table->integer('matches_played')->nullable();
+            $table->integer('goals')->nullable();
+            $table->integer('assists')->nullable();
+            $table->integer('minutes')->nullable();
+
+            $table->json('raw_stats')->nullable();
+
             $table->timestamps();
+
+            $table->unique(['player_id', 'competition_id']);
         });
     }
 
