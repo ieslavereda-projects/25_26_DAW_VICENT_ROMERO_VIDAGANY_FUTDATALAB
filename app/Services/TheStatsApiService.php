@@ -116,4 +116,13 @@ class TheStatsApiService
             'season_id' => $seasonId,
         ], $callback);
     }
+    public function getMatchesBySeason(string $seasonId, string $competitionId, callable $callback): void
+        {
+            $this->paginate('/football/matches', [
+                'competition_id' => $competitionId,
+                'season_id' => $seasonId,
+                'status' => 'finished',
+                'per_page' => 100,
+            ], $callback);
+        }
 }

@@ -11,6 +11,8 @@ class MatchModel extends Model
     protected $fillable = [
         'thestatsapi_id',
         'competition_id',
+        'season_id',
+        'matchday',
         'home_team_id',
         'away_team_id',
         'kickoff_at',
@@ -26,6 +28,11 @@ class MatchModel extends Model
     public function competition()
     {
         return $this->belongsTo(Competition::class);
+    }
+
+    public function season()
+    {
+        return $this->belongsTo(Season::class);
     }
 
     public function homeTeam()

@@ -14,5 +14,5 @@ return [
         ],
     ],
 
-    'years_back' => 4,
+    'years_back' => 3,
 ];
