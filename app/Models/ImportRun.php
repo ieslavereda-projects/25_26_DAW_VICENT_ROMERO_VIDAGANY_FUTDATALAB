@@ -23,7 +23,7 @@ class ImportRun extends Model
         'finished_at' => 'datetime',
     ];
 
-    public function errors()
+    public function importErrors()
     {
         return $this->hasMany(ImportError::class);
     }

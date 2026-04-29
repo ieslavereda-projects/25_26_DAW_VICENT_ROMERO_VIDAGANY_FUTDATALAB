@@ -125,5 +125,10 @@ class TheStatsApiService
     {
         return $this->get("/football/matches/{$matchId}/stats");
     }
-        
+
+    public function getPlayerMatchStats(string $matchId): array
+    {
+        return $this->get("/football/matches/{$matchId}/player-stats");
+    }
+            
 }
