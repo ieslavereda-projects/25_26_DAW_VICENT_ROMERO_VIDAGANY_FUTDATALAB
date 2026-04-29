@@ -99,11 +99,6 @@ class TheStatsApiService
         ], $callback);
     }
 
-    public function getMatchStats(string $matchId): array
-    {
-        return $this->get("/football/matches/{$matchId}/stats");
-    }
-
     public function getSeasonsByCompetition(string $competitionId, callable $callback): void
     {
         $this->paginate("/football/competitions/{$competitionId}/seasons", [], $callback);
@@ -124,5 +119,11 @@ class TheStatsApiService
                 'status' => 'finished',
                 'per_page' => 100,
             ], $callback);
-        }
+    }
+
+    public function getMatchStats(string $matchId): array
+    {
+        return $this->get("/football/matches/{$matchId}/stats");
+    }
+        
 }
