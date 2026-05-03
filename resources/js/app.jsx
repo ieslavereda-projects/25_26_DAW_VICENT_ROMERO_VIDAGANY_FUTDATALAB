@@ -4,20 +4,17 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import "bootstrap/dist/css/bootstrap.min.css";
 
 import Navbar from "./components/Navbar";
-import Dashboard from "./pages/Dashboard";
-import Matches from "./pages/Matches";
+import Home from "./pages/Home";
 
 function App() {
     return (
         <BrowserRouter>
             <Navbar />
-
-            <div className="container mt-4">
+            <main className="container py-4">
                 <Routes>
-                    <Route path="/" element={<Dashboard />} />
-                    <Route path="/matches" element={<Matches />} />
+                    <Route path="/" element={<Home />} />
                 </Routes>
-            </div>
+            </main>
         </BrowserRouter>
     );
 }
