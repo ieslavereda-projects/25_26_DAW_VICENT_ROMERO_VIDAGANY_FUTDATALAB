@@ -14,4 +14,22 @@ class MatchController extends Controller
             ->limit(20)
             ->get();
     }
+
+    public function upcoming()
+    {
+        return MatchModel::with(['homeTeam', 'awayTeam', 'competition', 'season'])
+            ->where('status', '!=', 'finished')
+            ->orderBy('kickoff_at')
+            ->limit(12)
+            ->get();
+    }
+
+    public function finished()
+    {
+        return MatchModel::with(['homeTeam', 'awayTeam', 'competition', 'season'])
+            ->where('status', 'finished')
+            ->orderByDesc('kickoff_at')
+            ->limit(30)
+            ->get();
+    }
 }

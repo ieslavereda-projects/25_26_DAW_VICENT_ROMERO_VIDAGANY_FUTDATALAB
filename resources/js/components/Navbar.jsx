@@ -9,7 +9,7 @@ export default function Navbar() {
                 </Link>
 
                 <div className="navbar-nav">
-                    <Link className="nav-link" to="/">Partidos</Link>
+                    <Link className="nav-link" to="/matches">Partidos</Link>
                     <Link className="nav-link" to="/top-scorers">Top goleadores</Link>
                     <Link className="nav-link" to="/top-assists">Top asistentes</Link>
                     <Link className="nav-link" to="/login">Admin</Link>

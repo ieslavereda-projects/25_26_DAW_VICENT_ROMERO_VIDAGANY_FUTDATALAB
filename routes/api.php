@@ -6,3 +6,6 @@ use App\Http\Controllers\Api\DashboardController;
 
 Route::get('/matches', [MatchController::class, 'index']);
 Route::get('/dashboard', [DashboardController::class, 'index']);
+
+Route::get('/upcoming-matches', [MatchController::class, 'upcoming']);
+Route::get('/finished-matches', [MatchController::class, 'finished']);

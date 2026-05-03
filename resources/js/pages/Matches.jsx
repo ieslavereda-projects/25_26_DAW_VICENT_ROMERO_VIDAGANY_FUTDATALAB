@@ -5,12 +5,12 @@ export default function Matches() {
     const [matches, setMatches] = useState([]);
 
     useEffect(() => {
-        api.get("/matches").then(res => setMatches(res.data));
+        api.get("/finished-matches").then(res => setMatches(res.data));
     }, []);
 
     return (
         <div>
-            <h1>Partidos</h1>
+            <h1 className="fw-bold">Partidos finalizados</h1>
 
             {matches.map(match => (
                 <div key={match.id}>
