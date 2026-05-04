@@ -6,12 +6,17 @@ export default function MatchDetail() {
     const { id } = useParams();
     const [match, setMatch] = useState(null);
     const [loading, setLoading] = useState(true);
+    const [form, setForm] = useState(null);
 
     useEffect(() => {
         api.get(`/matches/${id}`)
             .then((response) => setMatch(response.data))
             .catch((error) => console.error("Error cargando partido:", error))
             .finally(() => setLoading(false));
+
+        api.get(`/matches/${id}/form`)
+            .then((response) => setForm(response.data))
+            .catch((error) => console.error("Error cargando forma reciente:", error));
     }, [id]);
 
     if (loading) return <p>Cargando partido...</p>;
@@ -91,9 +96,54 @@ export default function MatchDetail() {
                 </div>
 
                 <div className="tab-pane fade" id="forma">
-                    <h3>Forma reciente</h3>
-                    <p>Últimos 5 partidos de cada equipo.</p>
-                </div>
+                <h3 className="mb-3">Forma reciente</h3>
+
+                {!form && <p>Cargando...</p>}
+
+                {form && (
+                    <div className="row">
+                        <div className="col-md-6">
+                            <h5>{match.home_team?.name}</h5>
+                            {form.home.map((m) => (
+                                <Link to={`/matches/${m.id}`} key={m.id} className="text-decoration-none">
+                                    <div className="card mb-2 hover-shadow">
+                                        <div className="card-body py-2">
+                                            <div>
+                                                <strong>
+                                                    {m.home_team?.name} {m.home_score} - {m.away_score} {m.away_team?.name}
+                                                </strong>
+                                            </div>
+                                            <small className="text-muted">
+                                                {new Date(m.kickoff_at).toLocaleDateString("es-ES")}
+                                            </small>
+                                        </div>
+                                    </div>
+                                </Link>
+                            ))}
+                        </div>
+
+                        <div className="col-md-6">
+                            <h5>{match.away_team?.name}</h5>
+                            {form.away.map((m) => (
+                                <Link to={`/matches/${m.id}`} key={m.id} className="text-decoration-none">
+                                <div className="card mb-2 hover-shadow" key={m.id}>
+                                    <div className="card-body py-2">
+                                        <div>
+                                            <strong>
+                                                {m.home_team?.name} {m.home_score} - {m.away_score} {m.away_team?.name}
+                                            </strong>
+                                        </div>
+                                        <small className="text-muted">
+                                            {new Date(m.kickoff_at).toLocaleDateString("es-ES")}
+                                        </small>
+                                    </div>
+                                </div>
+                                </Link>
+                            ))}
+                        </div>
+                    </div>
+                )}
+            </div>
 
                 <div className="tab-pane fade" id="jugadores">
                     <h3>Jugadores destacados</h3>

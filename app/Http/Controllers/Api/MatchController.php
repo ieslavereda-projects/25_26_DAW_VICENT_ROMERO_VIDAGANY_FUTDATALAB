@@ -37,4 +37,36 @@ class MatchController extends Controller
         return MatchModel::with(['homeTeam', 'awayTeam', 'competition', 'season'])
             ->findOrFail($id);
     }
+    public function form($id)
+    {
+        $match = MatchModel::findOrFail($id);
+
+        $homeTeamId = $match->home_team_id;
+        $awayTeamId = $match->away_team_id;
+
+        $homeMatches = MatchModel::with(['homeTeam', 'awayTeam'])
+            ->where(function ($q) use ($homeTeamId) {
+                $q->where('home_team_id', $homeTeamId)
+                ->orWhere('away_team_id', $homeTeamId);
+            })
+            ->where('status', 'finished')
+            ->orderByDesc('kickoff_at')
+            ->limit(5)
+            ->get();
+
+        $awayMatches = MatchModel::with(['homeTeam', 'awayTeam'])
+            ->where(function ($q) use ($awayTeamId) {
+                $q->where('home_team_id', $awayTeamId)
+                ->orWhere('away_team_id', $awayTeamId);
+            })
+            ->where('status', 'finished')
+            ->orderByDesc('kickoff_at')
+            ->limit(5)
+            ->get();
+
+        return response()->json([
+            'home' => $homeMatches,
+            'away' => $awayMatches,
+        ]);
+    }
 }

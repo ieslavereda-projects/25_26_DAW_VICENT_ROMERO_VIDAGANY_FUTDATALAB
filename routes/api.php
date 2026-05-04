@@ -11,3 +11,4 @@ Route::get('/upcoming-matches', [MatchController::class, 'upcoming']);
 Route::get('/finished-matches', [MatchController::class, 'finished']);
 
 Route::get('/matches/{id}', [MatchController::class, 'show']);
+Route::get('/matches/{id}/form', [MatchController::class, 'form']);
