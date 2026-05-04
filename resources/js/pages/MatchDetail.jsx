@@ -8,6 +8,7 @@ export default function MatchDetail() {
     const [loading, setLoading] = useState(true);
     const [form, setForm] = useState(null);
     const [highlightedPlayers, setHighlightedPlayers] = useState(null);
+    const [fantasy, setFantasy] = useState(null);
 
     useEffect(() => {
         api.get(`/matches/${id}`)
@@ -22,6 +23,10 @@ export default function MatchDetail() {
         api.get(`/matches/${id}/highlighted-players`)
         .then((response) => setHighlightedPlayers(response.data))
         .catch((error) => console.error("Error cargando jugadores destacados:", error));    
+
+        api.get(`/matches/${id}/fantasy`)
+        .then(res => setFantasy(res.data))
+        .catch(err => console.error(err));
     }, [id]);
 
     if (loading) return <p>Cargando partido...</p>;
@@ -195,8 +200,37 @@ export default function MatchDetail() {
                 </div>
 
                 <div className="tab-pane fade" id="fantasy">
-                    <h3>Recomendaciones fantasy</h3>
-                    <p>Recomendaciones generadas mediante reglas simples.</p>
+                    <h3 className="mb-3">Recomendaciones fantasy</h3>
+
+                    {!fantasy && <p>Cargando recomendaciones...</p>}
+
+                    {fantasy && (
+                        <div className="row">
+                            <div className="col-md-4">
+                                <div className="card p-3">
+                                    <h5>Máximo goleador</h5>
+                                    <strong>{fantasy.top_scorer?.player?.name}</strong>
+                                    <p>{fantasy.top_scorer?.goals} goles</p>
+                                </div>
+                            </div>
+
+                            <div className="col-md-4">
+                                <div className="card p-3">
+                                    <h5>Máximo asistente</h5>
+                                    <strong>{fantasy.top_assist?.player?.name}</strong>
+                                    <p>{fantasy.top_assist?.assists} asistencias</p>
+                                </div>
+                            </div>
+
+                            <div className="col-md-4">
+                                <div className="card p-3">
+                                    <h5>Jugador más regular</h5>
+                                    <strong>{fantasy.most_minutes?.player?.name}</strong>
+                                    <p>{fantasy.most_minutes?.minutes} minutos</p>
+                                </div>
+                            </div>
+                        </div>
+                    )}
                 </div>
 
                 <div className="tab-pane fade" id="estadisticas">

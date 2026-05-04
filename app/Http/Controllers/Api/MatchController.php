@@ -33,11 +33,13 @@ class MatchController extends Controller
             ->limit(30)
             ->get();
     }
+
     public function show($id)
     {
         return MatchModel::with(['homeTeam', 'awayTeam', 'competition', 'season'])
             ->findOrFail($id);
     }
+
     public function form($id)
     {
         $match = MatchModel::findOrFail($id);
@@ -94,6 +96,27 @@ class MatchController extends Controller
         return response()->json([
             'home' => $homePlayers,
             'away' => $awayPlayers,
+        ]);
+    }
+
+    public function fantasy($id)
+    {
+        $match = MatchModel::findOrFail($id);
+
+        $players = PlayerMatchStat::with('player')
+            ->whereIn('team_id', [$match->home_team_id, $match->away_team_id])
+            ->selectRaw('player_id, SUM(goals) as goals, SUM(assists) as assists, SUM(minutes) as minutes')
+            ->groupBy('player_id')
+            ->get();
+
+        $topScorer = $players->sortByDesc('goals')->first();
+        $topAssist = $players->sortByDesc('assists')->first();
+        $mostMinutes = $players->sortByDesc('minutes')->first();
+
+        return response()->json([
+            'top_scorer' => $topScorer,
+            'top_assist' => $topAssist,
+            'most_minutes' => $mostMinutes,
         ]);
     }
 }
