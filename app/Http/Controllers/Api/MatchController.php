@@ -32,4 +32,9 @@ class MatchController extends Controller
             ->limit(30)
             ->get();
     }
+    public function show($id)
+    {
+        return MatchModel::with(['homeTeam', 'awayTeam', 'competition', 'season'])
+            ->findOrFail($id);
+    }
 }

@@ -9,3 +9,5 @@ Route::get('/dashboard', [DashboardController::class, 'index']);
 
 Route::get('/upcoming-matches', [MatchController::class, 'upcoming']);
 Route::get('/finished-matches', [MatchController::class, 'finished']);
+
+Route::get('/matches/{id}', [MatchController::class, 'show']);
