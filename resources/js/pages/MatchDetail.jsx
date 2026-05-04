@@ -7,6 +7,7 @@ export default function MatchDetail() {
     const [match, setMatch] = useState(null);
     const [loading, setLoading] = useState(true);
     const [form, setForm] = useState(null);
+    const [highlightedPlayers, setHighlightedPlayers] = useState(null);
 
     useEffect(() => {
         api.get(`/matches/${id}`)
@@ -17,6 +18,10 @@ export default function MatchDetail() {
         api.get(`/matches/${id}/form`)
             .then((response) => setForm(response.data))
             .catch((error) => console.error("Error cargando forma reciente:", error));
+
+        api.get(`/matches/${id}/highlighted-players`)
+        .then((response) => setHighlightedPlayers(response.data))
+        .catch((error) => console.error("Error cargando jugadores destacados:", error));    
     }, [id]);
 
     if (loading) return <p>Cargando partido...</p>;
@@ -146,8 +151,47 @@ export default function MatchDetail() {
             </div>
 
                 <div className="tab-pane fade" id="jugadores">
-                    <h3>Jugadores destacados</h3>
-                    <p>Top 5 jugadores de cada equipo según rendimiento.</p>
+                    <h3 className="mb-3">Jugadores destacados</h3>
+
+                    {!highlightedPlayers && <p>Cargando jugadores destacados...</p>}
+
+                    {highlightedPlayers && (
+                        <div className="row">
+                            <div className="col-md-6">
+                                <h5>{match.home_team?.name}</h5>
+
+                                {highlightedPlayers.home.map((stat, index) => (
+                                    <div className="card mb-2" key={stat.id}>
+                                        <div className="card-body py-2">
+                                            <strong>
+                                                #{index + 1} {stat.player?.name}
+                                            </strong>
+                                            <div className="text-muted small">
+                                                {stat.goals ?? 0} goles · {stat.assists ?? 0} asistencias · {stat.minutes ?? 0} min
+                                            </div>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+
+                            <div className="col-md-6">
+                                <h5>{match.away_team?.name}</h5>
+
+                                {highlightedPlayers.away.map((stat, index) => (
+                                    <div className="card mb-2" key={stat.id}>
+                                        <div className="card-body py-2">
+                                            <strong>
+                                                #{index + 1} {stat.player?.name}
+                                            </strong>
+                                            <div className="text-muted small">
+                                                {stat.goals ?? 0} goles · {stat.assists ?? 0} asistencias · {stat.minutes ?? 0} min
+                                            </div>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    )}
                 </div>
 
                 <div className="tab-pane fade" id="fantasy">

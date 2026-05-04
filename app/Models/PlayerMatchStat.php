@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use App\Models\Player;
 
 class PlayerMatchStat extends Model
 {
@@ -37,4 +38,6 @@ class PlayerMatchStat extends Model
     {
         return $this->belongsTo(Team::class);
     }
+
+    
 }

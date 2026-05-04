@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\MatchModel;
+use App\Models\PlayerMatchStat;
 
 class MatchController extends Controller
 {
@@ -67,6 +68,32 @@ class MatchController extends Controller
         return response()->json([
             'home' => $homeMatches,
             'away' => $awayMatches,
+        ]);
+    }
+
+    public function highlightedPlayers($id)
+    {
+        $match = MatchModel::findOrFail($id);
+
+        $homePlayers = PlayerMatchStat::with('player')
+            ->where('team_id', $match->home_team_id)
+            ->selectRaw('player_id, SUM(goals) as goals, SUM(assists) as assists, SUM(minutes) as minutes')
+            ->groupBy('player_id')
+            ->orderByDesc('goals')
+            ->limit(5)
+            ->get();
+
+        $awayPlayers = PlayerMatchStat::with('player')
+            ->where('team_id', $match->away_team_id)
+            ->selectRaw('player_id, SUM(goals) as goals, SUM(assists) as assists, SUM(minutes) as minutes')
+            ->groupBy('player_id')
+            ->orderByDesc('goals')
+            ->limit(5)
+            ->get();
+
+        return response()->json([
+            'home' => $homePlayers,
+            'away' => $awayPlayers,
         ]);
     }
 }
