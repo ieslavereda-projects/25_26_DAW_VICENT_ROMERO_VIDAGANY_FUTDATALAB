@@ -25,8 +25,8 @@ export default function MatchDetail() {
         .catch((error) => console.error("Error cargando jugadores destacados:", error));    
 
         api.get(`/matches/${id}/fantasy`)
-        .then(res => setFantasy(res.data))
-        .catch(err => console.error(err));
+        .then((response) => setFantasy(response.data))
+        .catch((error) => console.error("Error cargando recomendaciones fantasy:", error));
     }, [id]);
 
     if (loading) return <p>Cargando partido...</p>;
@@ -199,39 +199,57 @@ export default function MatchDetail() {
                     )}
                 </div>
 
-                <div className="tab-pane fade" id="fantasy">
-                    <h3 className="mb-3">Recomendaciones fantasy</h3>
+            <div className="tab-pane fade" id="fantasy">
+                <h3 className="mb-3">Recomendaciones fantasy</h3>
 
-                    {!fantasy && <p>Cargando recomendaciones...</p>}
+                {!fantasy && <p>Cargando recomendaciones...</p>}
 
-                    {fantasy && (
-                        <div className="row">
-                            <div className="col-md-4">
-                                <div className="card p-3">
-                                    <h5>Máximo goleador</h5>
-                                    <strong>{fantasy.top_scorer?.player?.name}</strong>
-                                    <p>{fantasy.top_scorer?.goals} goles</p>
+                {fantasy && (
+                    <div className="row g-3">
+                        {[fantasy.home, fantasy.away].map((teamBlock) => (
+                            <div className="col-md-6" key={teamBlock.team?.id}>
+                                <h5>{teamBlock.team?.name}</h5>
+
+                                <div className="card mb-2">
+                                    <div className="card-body">
+                                        <h6>Jugador en racha</h6>
+                                        <strong>
+                                            {teamBlock.recommendations.player_in_form.player?.name ?? "Sin datos"}
+                                        </strong>
+                                        <p className="mb-0 mt-2">
+                                            {teamBlock.recommendations.player_in_form.reason}
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <div className="card mb-2">
+                                    <div className="card-body">
+                                        <h6>Mejor asistente reciente</h6>
+                                        <strong>
+                                            {teamBlock.recommendations.top_assistant.player?.name ?? "Sin datos"}
+                                        </strong>
+                                        <p className="mb-0 mt-2">
+                                            {teamBlock.recommendations.top_assistant.reason}
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <div className="card mb-2">
+                                    <div className="card-body">
+                                        <h6>Jugador más regular</h6>
+                                        <strong>
+                                            {teamBlock.recommendations.regular_player.player?.name ?? "Sin datos"}
+                                        </strong>
+                                        <p className="mb-0 mt-2">
+                                            {teamBlock.recommendations.regular_player.reason}
+                                        </p>
+                                    </div>
                                 </div>
                             </div>
-
-                            <div className="col-md-4">
-                                <div className="card p-3">
-                                    <h5>Máximo asistente</h5>
-                                    <strong>{fantasy.top_assist?.player?.name}</strong>
-                                    <p>{fantasy.top_assist?.assists} asistencias</p>
-                                </div>
-                            </div>
-
-                            <div className="col-md-4">
-                                <div className="card p-3">
-                                    <h5>Jugador más regular</h5>
-                                    <strong>{fantasy.most_minutes?.player?.name}</strong>
-                                    <p>{fantasy.most_minutes?.minutes} minutos</p>
-                                </div>
-                            </div>
-                        </div>
-                    )}
-                </div>
+                        ))}
+                    </div>
+                )}
+            </div>
 
                 <div className="tab-pane fade" id="estadisticas">
                     <h3>Estadísticas de equipos</h3>
