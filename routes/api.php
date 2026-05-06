@@ -14,3 +14,4 @@ Route::get('/matches/{id}', [MatchController::class, 'show']);
 Route::get('/matches/{id}/form', [MatchController::class, 'form']);
 Route::get('/matches/{id}/highlighted-players', [MatchController::class, 'highlightedPlayers']);
 Route::get('/matches/{id}/fantasy', [MatchController::class, 'fantasy']);
+Route::get('/matches/{id}/team-stats', [MatchController::class, 'teamStats']);

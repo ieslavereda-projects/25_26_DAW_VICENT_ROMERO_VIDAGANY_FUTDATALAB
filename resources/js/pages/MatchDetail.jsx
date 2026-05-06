@@ -9,6 +9,7 @@ export default function MatchDetail() {
     const [form, setForm] = useState(null);
     const [highlightedPlayers, setHighlightedPlayers] = useState(null);
     const [fantasy, setFantasy] = useState(null);
+    const [teamStats, setTeamStats] = useState(null);
 
     useEffect(() => {
         api.get(`/matches/${id}`)
@@ -23,10 +24,15 @@ export default function MatchDetail() {
         api.get(`/matches/${id}/highlighted-players`)
         .then((response) => setHighlightedPlayers(response.data))
         .catch((error) => console.error("Error cargando jugadores destacados:", error));    
-
+        
         api.get(`/matches/${id}/fantasy`)
         .then((response) => setFantasy(response.data))
-        .catch((error) => console.error("Error cargando recomendaciones fantasy:", error));
+        .catch((error) => console.error("Error cargando recomendaciones:", error));
+
+        api.get(`/matches/${id}/team-stats`)
+        .then((response) => setTeamStats(response.data))
+        .catch((error) => console.error("Error cargando estadísticas:", error));
+
     }, [id]);
 
     if (loading) return <p>Cargando partido...</p>;
@@ -251,10 +257,60 @@ export default function MatchDetail() {
                 )}
             </div>
 
-                <div className="tab-pane fade" id="estadisticas">
-                    <h3>Estadísticas de equipos</h3>
-                    <p>BTTS, Over 2.5, goles a favor y goles en contra.</p>
+            <div className="tab-pane fade" id="estadisticas">
+                <h3 className="mb-3">Estadísticas de equipos</h3>
+
+                {!teamStats && <p>Cargando estadísticas...</p>}
+
+                {teamStats && (
+                    <div className="row g-4">
+                        <div className="col-md-6">
+                            <h5>{teamStats.home.team?.name}</h5>
+
+                            <StatsCard title="Últimos 10 partidos" stats={teamStats.home.general} />
+                            <StatsCard title="Como local" stats={teamStats.home.home_only} />
+                        </div>
+
+                        <div className="col-md-6">
+                            <h5>{teamStats.away.team?.name}</h5>
+
+                            <StatsCard title="Últimos 10 partidos" stats={teamStats.away.general} />
+                            <StatsCard title="Como visitante" stats={teamStats.away.away_only} />
+                        </div>
+                    </div>
+                )}
+            </div>
+
+            </div>
+        </div>
+    );
+}
+
+function StatsCard({ title, stats }) {
+    if (!stats) {
+        return (
+            <div className="card mb-3">
+                <div className="card-body">
+                    <h6>{title}</h6>
+                    <p className="mb-0 text-muted">No hay datos suficientes.</p>
                 </div>
+            </div>
+        );
+    }
+
+    return (
+        <div className="card mb-3">
+            <div className="card-body">
+                <h6>{title}</h6>
+                <p><strong>Partidos analizados:</strong> {stats.matches}</p>
+                <p><strong>BTTS:</strong> {stats.btts}%</p>
+                <p><strong>Over 2.5:</strong> {stats.over25}%</p>
+                <p><strong>Media goles a favor:</strong> {stats.avg_goals_for}</p>
+                <p><strong>Media goles en contra:</strong> {stats.avg_goals_against}</p>
+                <p><strong>Media remates:</strong> {stats.avg_shots}</p>
+                <p><strong>Media remates a puerta:</strong> {stats.avg_shots_on_target}</p>
+                <p><strong>Media corners:</strong> {stats.avg_corners}</p>
+                <p className="mb-0"><strong>Posesión media:</strong> {stats.avg_possession}%</p>
             </div>
         </div>
     );

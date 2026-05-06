@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\MatchModel;
 use App\Models\PlayerMatchStat;
+use App\Models\TeamMatchStat;
 
 class MatchController extends Controller
 {
@@ -149,23 +150,23 @@ class MatchController extends Controller
                 : 'No hay datos suficientes.',
         ],
     ];
-}
+    }
 
-public function fantasy($id)
-{
-    $match = MatchModel::with(['homeTeam', 'awayTeam'])->findOrFail($id);
+    public function fantasy($id)
+    {
+        $match = MatchModel::with(['homeTeam', 'awayTeam'])->findOrFail($id);
 
-    return response()->json([
-        'home' => [
-            'team' => $match->homeTeam,
-            'recommendations' => $this->fantasyForTeam($match->home_team_id),
-        ],
-        'away' => [
-            'team' => $match->awayTeam,
-            'recommendations' => $this->fantasyForTeam($match->away_team_id),
-        ],
-    ]);
-}
+        return response()->json([
+            'home' => [
+                'team' => $match->homeTeam,
+                'recommendations' => $this->fantasyForTeam($match->home_team_id),
+            ],
+            'away' => [
+                'team' => $match->awayTeam,
+                'recommendations' => $this->fantasyForTeam($match->away_team_id),
+            ],
+        ]);
+    }
 
 
     /*public function fantasy($id)
@@ -224,4 +225,134 @@ public function fantasy($id)
             ],
         ]);
     }*/
+
+    private function calculateStats($teamId, $matches)
+    {
+        $totalMatches = $matches->count();
+
+        if ($totalMatches === 0) {
+            return null;
+        }
+
+        $btts = 0;
+        $over25 = 0;
+        $goalsFor = 0;
+        $goalsAgainst = 0;
+
+        $shots = 0;
+        $shotsOnTarget = 0;
+        $corners = 0;
+        $possession = 0;
+
+        foreach ($matches as $m) {
+
+            $homeGoals = $m->home_score;
+            $awayGoals = $m->away_score;
+
+            // BTTS
+            if ($homeGoals > 0 && $awayGoals > 0) {
+                $btts++;
+            }
+
+            // Over 2.5
+            if (($homeGoals + $awayGoals) > 2) {
+                $over25++;
+            }
+
+            // Goles
+            if ($m->home_team_id == $teamId) {
+                $goalsFor += $homeGoals;
+                $goalsAgainst += $awayGoals;
+            } else {
+                $goalsFor += $awayGoals;
+                $goalsAgainst += $homeGoals;
+            }
+
+            // Team stats
+            $teamStats = TeamMatchStat::where('match_id', $m->id)
+                ->where('team_id', $teamId)
+                ->first();
+
+            if ($teamStats) {
+                $shots += $teamStats->shots ?? 0;
+                $shotsOnTarget += $teamStats->shots_on_target ?? 0;
+                $corners += $teamStats->corners ?? 0;
+                $possession += $teamStats->possession ?? 0;
+            }
+        }
+
+        return [
+            'matches' => $totalMatches,
+
+            'btts' => round(($btts / $totalMatches) * 100, 1),
+
+            'over25' => round(($over25 / $totalMatches) * 100, 1),
+
+            'avg_goals_for' => round($goalsFor / $totalMatches, 2),
+
+            'avg_goals_against' => round($goalsAgainst / $totalMatches, 2),
+
+            'avg_shots' => round($shots / $totalMatches, 1),
+
+            'avg_shots_on_target' => round($shotsOnTarget / $totalMatches, 1),
+
+            'avg_corners' => round($corners / $totalMatches, 1),
+
+            'avg_possession' => round($possession / $totalMatches, 1),
+        ];
+    }
+
+    public function teamStats($id)
+    {
+        $match = MatchModel::with(['homeTeam', 'awayTeam'])->findOrFail($id);
+
+        $homeGeneral = MatchModel::where(function ($q) use ($match) {
+                $q->where('home_team_id', $match->home_team_id)
+                ->orWhere('away_team_id', $match->home_team_id);
+            })
+            ->where('status', 'finished')
+            ->where('season_id', $match->season_id)
+            ->where('competition_id', $match->competition_id)
+            ->orderByDesc('kickoff_at')
+            ->limit(10)
+            ->get();
+
+        $homeAtHome = MatchModel::where('home_team_id', $match->home_team_id)
+            ->where('status', 'finished')
+            ->where('season_id', $match->season_id)
+            ->where('competition_id', $match->competition_id)
+            ->orderByDesc('kickoff_at')
+            ->get();
+
+        $awayGeneral = MatchModel::where(function ($q) use ($match) {
+                $q->where('home_team_id', $match->away_team_id)
+                ->orWhere('away_team_id', $match->away_team_id);
+            })
+            ->where('status', 'finished')
+            ->where('season_id', $match->season_id)
+            ->where('competition_id', $match->competition_id)
+            ->orderByDesc('kickoff_at')
+            ->limit(10)
+            ->get();
+
+        $awayAway = MatchModel::where('away_team_id', $match->away_team_id)
+            ->where('status', 'finished')
+            ->where('season_id', $match->season_id)
+            ->where('competition_id', $match->competition_id)
+            ->orderByDesc('kickoff_at')
+            ->get();
+
+        return response()->json([
+            'home' => [
+                'team' => $match->homeTeam,
+                'general' => $this->calculateStats($match->home_team_id, $homeGeneral),
+                'home_only' => $this->calculateStats($match->home_team_id, $homeAtHome),
+            ],
+            'away' => [
+                'team' => $match->awayTeam,
+                'general' => $this->calculateStats($match->away_team_id, $awayGeneral),
+                'away_only' => $this->calculateStats($match->away_team_id, $awayAway),
+            ],
+        ]);
+    }
 }
