@@ -1,18 +1,59 @@
-import { Link } from "react-router-dom";
+import { Link, NavLink } from "react-router-dom";
 
 export default function Navbar() {
     return (
-        <nav className="navbar navbar-expand-lg navbar-dark bg-dark">
+        <nav className="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
             <div className="container">
+
                 <Link className="navbar-brand fw-bold" to="/">
                     FutDataLab
                 </Link>
 
-                <div className="navbar-nav">
-                    <Link className="nav-link" to="/matches">Partidos</Link>
-                    <Link className="nav-link" to="/top-scorers">Top goleadores</Link>
-                    <Link className="nav-link" to="/top-assists">Top asistentes</Link>
-                    <Link className="nav-link" to="/login">Admin</Link>
+                <button
+                    className="navbar-toggler"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#mainNavbar"
+                    aria-controls="mainNavbar"
+                    aria-expanded="false"
+                    aria-label="Toggle navigation"
+                >
+                    <span className="navbar-toggler-icon"></span>
+                </button>
+
+                <div className="collapse navbar-collapse" id="mainNavbar">
+
+                    <div className="navbar-nav ms-auto align-items-lg-center gap-lg-2">
+
+                        <NavLink
+                            className="nav-link"
+                            to="/matches/finished"
+                        >
+                            Partidos finalizados
+                        </NavLink>
+
+                        <NavLink
+                            className="nav-link"
+                            to="/top-scorers"
+                        >
+                            Top goleadores
+                        </NavLink>
+
+                        <NavLink
+                            className="nav-link"
+                            to="/top-assists"
+                        >
+                            Top asistencias
+                        </NavLink>
+
+                        <a
+                            className="btn btn-outline-light btn-sm ms-lg-3 mt-2 mt-lg-0"
+                            href="/admin/login"
+                        >
+                            Admin Login
+                        </a>
+
+                    </div>
                 </div>
             </div>
         </nav>
