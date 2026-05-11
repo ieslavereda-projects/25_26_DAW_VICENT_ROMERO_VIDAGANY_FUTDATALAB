@@ -9,43 +9,41 @@ class RankingController extends Controller
 {
     public function topScorers()
     {
-        return response()->json([
-            'laliga' => PlayerSeasonStat::with(['player', 'team', 'competition'])
-                ->whereHas('competition', function ($query) {
-                    $query->where('name', 'LIKE', '%LaLiga%');
-                })
-                ->orderByDesc('goals')
-                ->limit(10)
-                ->get(),
+        $laliga = PlayerSeasonStat::with(['player', 'team'])
+            ->where('competition_id', 1)
+            ->orderByDesc('goals')
+            ->limit(10)
+            ->get();
 
-            'premier_league' => PlayerSeasonStat::with(['player', 'team', 'competition'])
-                ->whereHas('competition', function ($query) {
-                    $query->where('name', 'LIKE', '%Premier%');
-                })
-                ->orderByDesc('goals')
-                ->limit(10)
-                ->get(),
+        $premier = PlayerSeasonStat::with(['player', 'team'])
+            ->where('competition_id', 2)
+            ->orderByDesc('goals')
+            ->limit(10)
+            ->get();
+
+        return response()->json([
+            'laliga' => $laliga,
+            'premier_league' => $premier,
         ]);
     }
 
     public function topAssists()
     {
-        return response()->json([
-            'laliga' => PlayerSeasonStat::with(['player', 'team', 'competition'])
-                ->whereHas('competition', function ($query) {
-                    $query->where('name', 'LIKE', '%LaLiga%');
-                })
-                ->orderByDesc('assists')
-                ->limit(10)
-                ->get(),
+        $laliga = PlayerSeasonStat::with(['player', 'team'])
+            ->where('competition_id', 1)
+            ->orderByDesc('assists')
+            ->limit(10)
+            ->get();
 
-            'premier_league' => PlayerSeasonStat::with(['player', 'team', 'competition'])
-                ->whereHas('competition', function ($query) {
-                    $query->where('name', 'LIKE', '%Premier%');
-                })
-                ->orderByDesc('assists')
-                ->limit(10)
-                ->get(),
+        $premier = PlayerSeasonStat::with(['player', 'team'])
+            ->where('competition_id', 2)
+            ->orderByDesc('assists')
+            ->limit(10)
+            ->get();
+
+        return response()->json([
+            'laliga' => $laliga,
+            'premier_league' => $premier,
         ]);
     }
 }

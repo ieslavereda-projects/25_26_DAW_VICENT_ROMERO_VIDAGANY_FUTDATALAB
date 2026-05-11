@@ -44,21 +44,23 @@ class GeneratePlayerSeasonStatsCommand extends Command
         $this->info("Registros calculados: {$stats->count()}");
 
         foreach ($stats as $stat) {
-
-            PlayerSeasonStat::create([
-                'player_id' => $stat->player_id,
-                'team_id' => $stat->team_id,
-                'competition_id' => $stat->competition_id,
-                'season_id' => $stat->season_id,
-
-                'matches_played' => $stat->matches_played,
-                'minutes' => $stat->minutes,
-                'goals' => $stat->goals,
-                'assists' => $stat->assists,
-                'shots' => $stat->shots,
-                'passes' => $stat->passes,
-                'average_rating' => round($stat->average_rating, 2),
-            ]);
+            PlayerSeasonStat::updateOrCreate(
+                [
+                    'player_id' => $stat->player_id,
+                    'competition_id' => $stat->competition_id,
+                ],
+                [
+                    'team_id' => $stat->team_id,
+                    'season_id' => $stat->season_id,
+                    'matches_played' => $stat->matches_played,
+                    'minutes' => $stat->minutes,
+                    'goals' => $stat->goals,
+                    'assists' => $stat->assists,
+                    'shots' => $stat->shots,
+                    'passes' => $stat->passes,
+                    'average_rating' => round($stat->average_rating, 2),
+                ]
+            );
         }
 
         $this->info('Estadísticas de temporada generadas correctamente.');
