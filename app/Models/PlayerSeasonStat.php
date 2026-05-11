@@ -8,16 +8,17 @@ class PlayerSeasonStat extends Model
 {
     protected $fillable = [
         'player_id',
+        'team_id',
         'competition_id',
+        'season_id',
         'matches_played',
+        'minutes',
         'goals',
         'assists',
-        'minutes',
+        'shots',
+        'passes',
+        'average_rating',
         'raw_stats',
-    ];
-
-    protected $casts = [
-        'raw_stats' => 'array',
     ];
 
     public function player()
@@ -25,8 +26,18 @@ class PlayerSeasonStat extends Model
         return $this->belongsTo(Player::class);
     }
 
+    public function team()
+    {
+        return $this->belongsTo(Team::class);
+    }
+
     public function competition()
     {
         return $this->belongsTo(Competition::class);
+    }
+
+    public function season()
+    {
+        return $this->belongsTo(Season::class);
     }
 }

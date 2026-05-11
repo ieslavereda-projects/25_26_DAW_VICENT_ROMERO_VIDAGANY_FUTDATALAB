@@ -15,7 +15,7 @@ export default function Home() {
                 console.error("Error cargando partidos:", error);
             })
             .finally(() => {
-                setLoading(false);
+                setLoading(false);git
             });
     }, []);
 

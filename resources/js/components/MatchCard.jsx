@@ -17,9 +17,11 @@ export default function MatchCard({ match }) {
                         {match.competition?.name}
                     </span>
 
-                    <h5 className="card-title">
-                        {match.home_team?.name} vs {match.away_team?.name}
-                    </h5>
+                    <div className="d-flex align-items-center justify-content-between mb-3">
+                        <TeamBadge team={match.home_team} />
+                        <span className="fw-bold mx-2">vs</span>
+                        <TeamBadge team={match.away_team} />
+                    </div>
 
                     <p className="text-muted mb-2">{fecha}</p>
 
@@ -34,6 +36,27 @@ export default function MatchCard({ match }) {
                         Ver análisis
                     </Link>
                 </div>
+            </div>
+        </div>
+    );
+}
+
+function TeamBadge({ team }) {
+    return (
+        <div className="text-center flex-fill">
+            {team?.logo_url && (
+                <img
+                    src={team.logo_url}
+                    alt={`Escudo de ${team.name}`}
+                    width="34"
+                    height="34"
+                    className="mb-2"
+                    style={{ objectFit: "contain" }}
+                />
+            )}
+
+            <div className="fw-semibold">
+                {team?.name}
             </div>
         </div>
     );

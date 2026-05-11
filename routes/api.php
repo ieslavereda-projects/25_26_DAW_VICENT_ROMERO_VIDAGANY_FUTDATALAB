@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\MatchController;
 use App\Http\Controllers\Api\DashboardController;
+use App\Http\Controllers\Api\RankingController;
 
 Route::get('/dashboard', [DashboardController::class, 'index']);
 
@@ -19,3 +20,7 @@ Route::get('/matches/{id}/form', [MatchController::class, 'form']);
 Route::get('/matches/{id}/highlighted-players', [MatchController::class, 'highlightedPlayers']);
 Route::get('/matches/{id}/fantasy', [MatchController::class, 'fantasy']);
 Route::get('/matches/{id}/team-stats', [MatchController::class, 'teamStats']);
+
+
+Route::get('/top-scorers', [RankingController::class, 'topScorers']);
+Route::get('/top-assists', [RankingController::class, 'topAssists']);

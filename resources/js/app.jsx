@@ -8,22 +8,21 @@ import Navbar from "./components/Navbar";
 import Home from "./pages/Home";
 import Matches from "./pages/Matches";
 import MatchDetail from "./pages/MatchDetail";
-//import TopScorers from "./pages/TopScorers";
-//import TopAssists from "./pages/TopAssists";
-//import Login from "./pages/Login";
-//import Admin from "./pages/Admin";
+import TopScorers from "./pages/TopScorers";
+import TopAssists from "./pages/TopAssists";
 
 function App() {
     return (
         <BrowserRouter>
             <Navbar />
+
             <main className="container py-4">
                 <Routes>
-                   
-                        <Route path="/" element={<Home />} />
-                        <Route path="/matches" element={<Matches />} />
-                        <Route path="/matches/:id" element={<MatchDetail />} />
-                    
+                    <Route path="/" element={<Home />} />
+                    <Route path="/matches/finished" element={<Matches />} />
+                    <Route path="/matches/:id" element={<MatchDetail />} />
+                    <Route path="/top-scorers" element={<TopScorers />} />
+                    <Route path="/top-assists" element={<TopAssists />} />
                 </Routes>
             </main>
         </BrowserRouter>
