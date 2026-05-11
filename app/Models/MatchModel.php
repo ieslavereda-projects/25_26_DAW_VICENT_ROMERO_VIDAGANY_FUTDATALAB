@@ -10,6 +10,7 @@ class MatchModel extends Model
 
     protected $fillable = [
         'thestatsapi_id',
+        'source',
         'competition_id',
         'season_id',
         'matchday',
