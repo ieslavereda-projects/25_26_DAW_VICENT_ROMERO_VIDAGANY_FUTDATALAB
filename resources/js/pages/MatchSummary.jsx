@@ -97,7 +97,56 @@ export default function MatchSummary({ match }) {
 
             {loading && <p>Cargando estadísticas del partido...</p>}
 
+        {!loading && summary && (
+            <>
+                <ul className="nav nav-tabs mb-4" role="tablist">
+                    <li className="nav-item" role="presentation">
+                        <button
+                            className="nav-link active"
+                            data-bs-toggle="tab"
+                            data-bs-target="#teamStats"
+                            type="button"
+                            role="tab"
+                        >
+                            Estadísticas del partido
+                        </button>
+                    </li>
 
+                    <li className="nav-item" role="presentation">
+                        <button
+                            className="nav-link"
+                            data-bs-toggle="tab"
+                            data-bs-target="#playerStats"
+                            type="button"
+                            role="tab"
+                        >
+                            Rendimiento de jugadores
+                        </button>
+                    </li>
+                </ul>
+
+                <div className="tab-content">
+                    <div
+                        className="tab-pane fade show active"
+                        id="teamStats"
+                        role="tabpanel"
+                    >
+                        <TeamStatsSection stats={summary.team_stats} />
+                    </div>
+
+                    <div
+                        className="tab-pane fade"
+                        id="playerStats"
+                        role="tabpanel"
+                    >
+                        <PlayerStatsSection
+                            players={summary.player_stats}
+                            match={summary.match}
+                        />
+                    </div>
+                </div>
+            </>
+        )}
         </div>
     );
 }
