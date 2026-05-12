@@ -8,6 +8,17 @@
 </head>
 <body class="bg-light">
 
+<nav class="navbar navbar-dark bg-dark">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="/">
+            FutDataLab Admin
+        </a>
+
+        <a href="/" class="btn btn-outline-light btn-sm">
+            Volver a la web
+        </a>
+    </div>
+</nav>
 <div class="container py-5">
     <div class="row justify-content-center">
         <div class="col-md-4">

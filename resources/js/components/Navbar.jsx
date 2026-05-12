@@ -48,9 +48,9 @@ export default function Navbar() {
 
                         <a
                             className="btn btn-outline-light btn-sm ms-lg-3 mt-2 mt-lg-0"
-                            href="/admin/login"
+                            href="/admin"
                         >
-                            Admin Login
+                            Panel admin
                         </a>
 
                     </div>

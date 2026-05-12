@@ -8,14 +8,25 @@ use App\Models\MatchModel;
 use App\Models\Season;
 use App\Models\Team;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
-class MatchController extends Controller
+class AdminMatchController extends Controller
 {
+    public function index()
+    {
+        $matches = MatchModel::with(['homeTeam', 'awayTeam', 'competition', 'season'])
+            ->where('status', 'scheduled')
+            ->orderBy('kickoff_at')
+            ->get();
+
+        return view('admin.dashboard', compact('matches'));
+    }
+
     public function create()
     {
         return view('admin.matches.create', [
-            'competitions' => Competition::all(),
-            'seasons' => Season::with('competition')->get(),
+            'competitions' => Competition::orderBy('name')->get(),
+            'seasons' => Season::orderByDesc('start_year')->get(),
             'teams' => Team::orderBy('name')->get(),
         ]);
     }
@@ -25,15 +36,18 @@ class MatchController extends Controller
         $validated = $request->validate([
             'competition_id' => ['required', 'exists:competitions,id'],
             'season_id' => ['required', 'exists:seasons,id'],
-            'matchday' => ['required', 'integer', 'min:1', 'max:38'],
-            'home_team_id' => ['required', 'exists:teams,id', 'different:away_team_id'],
-            'away_team_id' => ['required', 'exists:teams,id'],
-            'kickoff_at' => ['required', 'date'],
+            'matchday' => ['required', 'integer', 'min:1', 'max:60'],
+            'home_team_id' => ['required', 'exists:teams,id'],
+            'away_team_id' => [
+                'required',
+                'exists:teams,id',
+                'different:home_team_id',
+            ],
+            'kickoff_at' => ['required', 'date', 'after:now'],
         ]);
 
         MatchModel::create([
-            'thestatsapi_id' => 'manual_' . uniqid(),
-            'source' => 'manual',
+            'thestatsapi_id' => 'manual_' . now()->format('YmdHis') . '_' . $validated['home_team_id'] . '_' . $validated['away_team_id'],
             'competition_id' => $validated['competition_id'],
             'season_id' => $validated['season_id'],
             'matchday' => $validated['matchday'],
@@ -46,7 +60,7 @@ class MatchController extends Controller
         ]);
 
         return redirect()
-            ->route('admin.matches.create')
+            ->route('admin.dashboard')
             ->with('success', 'Partido futuro creado correctamente.');
     }
 }

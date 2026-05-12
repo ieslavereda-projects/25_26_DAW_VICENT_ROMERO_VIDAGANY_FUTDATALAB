@@ -20,23 +20,15 @@ class AuthController extends Controller
             'password' => ['required'],
         ]);
 
-        if (Auth::attempt($credentials)) {
-            $request->session()->regenerate();
-
-            if (! Auth::user()->is_admin) {
-                Auth::logout();
-
-                return back()->withErrors([
-                    'email' => 'No tienes permisos de administrador.',
-                ]);
-            }
-
-            return redirect()->route('admin.dashboard');
+        if (!Auth::attempt($credentials)) {
+            return back()
+                ->withErrors(['email' => 'Credenciales incorrectas'])
+                ->onlyInput('email');
         }
 
-        return back()->withErrors([
-            'email' => 'Credenciales incorrectas.',
-        ]);
+        $request->session()->regenerate();
+
+        return redirect()->route('admin.dashboard');
     }
 
     public function logout(Request $request)

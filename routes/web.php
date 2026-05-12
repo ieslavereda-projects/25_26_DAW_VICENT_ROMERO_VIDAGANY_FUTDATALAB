@@ -1,26 +1,65 @@
 <?php
 
-use App\Http\Controllers\Admin\AuthController;
-use App\Http\Controllers\Admin\DashboardController;
-use App\Http\Controllers\Admin\MatchController;
 use Illuminate\Support\Facades\Route;
+
+use App\Http\Controllers\Admin\AuthController;
+use App\Http\Controllers\Admin\AdminMatchController;
+
+/*
+|--------------------------------------------------------------------------
+| React app
+|--------------------------------------------------------------------------
+*/
 
 Route::get('/', function () {
     return view('app');
 });
 
-Route::get('/admin/login', [AuthController::class, 'showLogin'])->name('admin.login');
-Route::post('/admin/login', [AuthController::class, 'login'])->name('admin.login.post');
-Route::post('/admin/logout', [AuthController::class, 'logout'])->name('admin.logout');
+/*
+|--------------------------------------------------------------------------
+| Admin auth
+|--------------------------------------------------------------------------
+*/
 
-Route::middleware(['auth'])
-    ->prefix('admin')
-    ->name('admin.')
-    ->group(function () {
-        Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
-        Route::get('/matches/create', [MatchController::class, 'create'])->name('matches.create');
-        Route::post('/matches', [MatchController::class, 'store'])->name('matches.store');
+Route::prefix('admin')->name('admin.')->group(function () {
+
+    Route::get('/login', [AuthController::class, 'showLogin'])
+        ->name('login');
+
+    Route::post('/login', [AuthController::class, 'login'])
+        ->name('login.post');
+
+    /*
+    |--------------------------------------------------------------------------
+    | Protected admin routes
+    |--------------------------------------------------------------------------
+    */
+
+    Route::middleware('auth')->group(function () {
+
+        Route::get('/', [AdminMatchController::class, 'index'])
+            ->name('dashboard');
+
+        Route::post('/logout', [AuthController::class, 'logout'])
+            ->name('logout');
+
+        Route::get('/matches/create', [AdminMatchController::class, 'create'])
+            ->name('matches.create');
+
+        Route::post('/matches', [AdminMatchController::class, 'store'])
+            ->name('matches.store');
     });
+});
+
+/*
+|--------------------------------------------------------------------------
+| React catch-all
+|--------------------------------------------------------------------------
+*/
+
+Route::get('/login', function () {
+    return redirect()->route('admin.login');
+})->name('login');
 
 Route::get('/{any}', function () {
     return view('app');
