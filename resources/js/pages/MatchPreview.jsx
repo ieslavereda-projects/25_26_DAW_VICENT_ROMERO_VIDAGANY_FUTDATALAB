@@ -172,7 +172,7 @@ export default function MatchDetail() {
                                 <h5>{match.home_team?.name}</h5>
 
                                 {highlightedPlayers.home.map((stat, index) => (
-                                    <div className="card mb-2" key={stat.id}>
+                                    <div className="card mb-2" key={`home-${stat.player?.id ?? stat.player_id ?? index}`}>
                                         <div className="card-body py-2">
                                             <strong>
                                                 #{index + 1} {stat.player?.name}
@@ -189,7 +189,7 @@ export default function MatchDetail() {
                                 <h5>{match.away_team?.name}</h5>
 
                                 {highlightedPlayers.away.map((stat, index) => (
-                                    <div className="card mb-2" key={stat.id}>
+                                    <div className="card mb-2" key={`away-${stat.player?.id ?? stat.player_id ?? index}`}>
                                         <div className="card-body py-2">
                                             <strong>
                                                 #{index + 1} {stat.player?.name}
