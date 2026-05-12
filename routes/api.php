@@ -4,6 +4,8 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\MatchController;
 use App\Http\Controllers\Api\DashboardController;
 use App\Http\Controllers\Api\RankingController;
+use App\Http\Controllers\Api\StandingController;
+
 
 Route::get('/dashboard', [DashboardController::class, 'index']);
 
@@ -26,3 +28,5 @@ Route::get('/top-scorers', [RankingController::class, 'topScorers']);
 Route::get('/top-assists', [RankingController::class, 'topAssists']);
 
 Route::get('/matches/{id}/summary', [MatchController::class, 'summary']);
+
+Route::get('/standings', [StandingController::class, 'index']);

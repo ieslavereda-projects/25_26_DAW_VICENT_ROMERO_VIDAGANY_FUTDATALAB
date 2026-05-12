@@ -32,6 +32,9 @@ export default function Navbar() {
                         <NavLink className="nav-link" to="/matches/finished">
                             Finalizados
                         </NavLink>
+                        <Link className="nav-link" to="/standings">
+                            Clasificación
+                        </Link>
 
                         <NavLink
                             className="nav-link"

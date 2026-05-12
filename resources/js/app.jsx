@@ -11,6 +11,7 @@ import UpcomingMatches from "./pages/UpcomingMatches";
 import FinishedMatches from "./pages/FinishedMatches";
 import MatchPreview from "./pages/MatchPreview";
 import MatchSummary from "./pages/MatchSummary";
+import Standings from "./pages/Standings";
 
 
 import TopScorers from "./pages/TopScorers";
@@ -28,6 +29,7 @@ function App() {
                     <Route path="/matches/finished" element={<FinishedMatches />} />
                     <Route path="/matches/upcoming/:id" element={<MatchPreview />} />
                     <Route path="/matches/finished/:id" element={<MatchSummary />} />
+                    <Route path="/standings" element={<Standings />} />
                     <Route path="/top-scorers" element={<TopScorers />} />
                     <Route path="/top-assists" element={<TopAssists />} />
                 </Routes>
