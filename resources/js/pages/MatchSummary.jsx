@@ -1,17 +1,34 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import api from "../services/api";
 
-export default function MatchSummary({ match }) {
+export default function MatchSummary() {
+    const { id } = useParams();
+
+    const [match, setMatch] = useState(null);
     const [summary, setSummary] = useState(null);
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        api.get(`/matches/${match.id}/summary`)
-            .then((response) => setSummary(response.data))
+        Promise.all([
+            api.get(`/matches/${id}`),
+            api.get(`/matches/${id}/summary`),
+        ])
+            .then(([matchResponse, summaryResponse]) => {
+                setMatch(matchResponse.data);
+                setSummary(summaryResponse.data);
+            })
             .catch((error) => console.error("Error cargando resumen:", error))
             .finally(() => setLoading(false));
-    }, [match.id]);
+    }, [id]);
+
+    if (loading) {
+        return <div className="fdl-card p-4">Cargando resumen del partido...</div>;
+    }
+
+    if (!match) {
+        return <div className="fdl-card p-4">No se ha encontrado el partido.</div>;
+    }
 
     const fecha = new Date(match.kickoff_at).toLocaleString("es-ES", {
         day: "2-digit",

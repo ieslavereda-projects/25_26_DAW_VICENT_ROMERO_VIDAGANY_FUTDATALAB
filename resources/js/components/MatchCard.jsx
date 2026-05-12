@@ -3,69 +3,61 @@ import { Link } from "react-router-dom";
 export default function MatchCard({ match }) {
     const fecha = new Date(match.kickoff_at).toLocaleString("es-ES", {
         day: "2-digit",
-        month: "2-digit",
-        year: "numeric",
+        month: "short",
         hour: "2-digit",
         minute: "2-digit",
     });
 
     return (
-        <div className="col-md-6 col-lg-4">
-            <div className="card h-100 shadow-sm">
-                <div className="card-body">
-                    <span className="badge bg-secondary mb-3">
-                        {match.competition?.name}
-                    </span>
-                    
-                    <p className="mb-2">
-                        JORNADA <strong>{match.matchday ?? "-"}</strong>
-                    </p>
-
-
-                    <div className="d-flex align-items-center justify-content-between mb-3">
-                        <TeamBadge team={match.home_team} />
-                        <span className="fw-bold mx-2">vs</span>
-                        <TeamBadge team={match.away_team} />
-                    </div>
-                    
-                    {match.status === "finished" && (
-                        <p className="mb-3">
-                            Resultado: <strong>{match.home_score} - {match.away_score}</strong>
-                        </p>
-                    )}
-
-                    <p className="text-muted mb-2">{fecha}</p>
-
-
-                    <Link
-                        to={`/matches/${match.id}`}
-                        className="btn btn-dark btn-sm"
-                    >
-                        Ver análisis
-                    </Link>
+        <div className="col-md-6 col-xl-4">
+            <article className="match-card h-100">
+                <div className="match-card__top">
+                    <span className="league-pill">{match.competition?.name}</span>
+                    <span className="matchday-pill">J{match.matchday ?? "-"}</span>
                 </div>
-            </div>
+
+                <div className="match-card__teams">
+                    <TeamBadge team={match.home_team} />
+
+                    <div className="match-card__center">
+                        <span>VS</span>
+                    </div>
+
+                    <TeamBadge team={match.away_team} />
+                </div>
+
+                {match.status === "finished" && (
+                    <div className="match-result">
+                        {match.home_score} - {match.away_score}
+                    </div>
+                )}
+
+                <div className="match-card__footer">
+                    <span className="match-date">{fecha}</span>
+
+                <Link to={`/matches/upcoming/${match.id}`} className="match-link">
+                    Ver análisis
+                </Link>
+                </div>
+            </article>
         </div>
     );
 }
 
 function TeamBadge({ team }) {
     return (
-        <div className="text-center flex-fill">
-            {team?.logo_url && (
-                <img
-                    src={team.logo_url}
-                    alt={`Escudo de ${team.name}`}
-                    width="34"
-                    height="34"
-                    className="mb-2"
-                    style={{ objectFit: "contain" }}
-                />
-            )}
-
-            <div className="fw-semibold">
-                {team?.name}
+        <div className="team-block">
+            <div className="team-logo-wrap">
+                {team?.logo_url && (
+                    <img
+                        src={team.logo_url}
+                        alt={`Escudo de ${team.name}`}
+                        className="team-logo"
+                    />
+                )}
             </div>
+
+            <div className="team-name">{team?.name}</div>
         </div>
     );
 }

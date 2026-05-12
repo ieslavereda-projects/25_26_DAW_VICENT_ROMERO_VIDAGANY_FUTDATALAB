@@ -7,109 +7,92 @@ export default function TopScorers() {
     useEffect(() => {
         api.get("/top-scorers")
             .then((res) => setData(res.data))
-            .catch((err) =>
-                console.error("Error cargando goleadores:", err)
-            );
+            .catch((err) => console.error("Error cargando goleadores:", err));
     }, []);
 
     if (!data) {
-        return <p>Cargando goleadores...</p>;
+        return <div className="fdl-card p-4">Cargando goleadores...</div>;
     }
 
     return (
-        <div>
-            <h1 className="fw-bold mb-4">Top goleadores</h1>
+        <div className="fdl-page">
+            <header className="fdl-page-header">
+                <div>
+                    <span className="fdl-eyebrow">Rankings</span>
+                    <h1>Top goleadores</h1>
+                    <p>Consulta los jugadores más decisivos de LaLiga y Premier League.</p>
+                </div>
+            </header>
 
             <div className="row g-4">
-
-                <div className="col-md-6">
-                    <LeagueTable
-                        title="LaLiga"
-                        players={data.laliga ?? []}
-                    />
+                <div className="col-lg-6">
+                    <LeagueRanking title="LaLiga" players={data.laliga ?? []} statKey="goals" statLabel="Goles" />
                 </div>
 
-                <div className="col-md-6">
-                    <LeagueTable
-                        title="Premier League"
-                        players={data.premier_league ?? []}
-                    />
+                <div className="col-lg-6">
+                    <LeagueRanking title="Premier League" players={data.premier_league ?? []} statKey="goals" statLabel="Goles" />
                 </div>
-
             </div>
         </div>
     );
 }
 
-function LeagueTable({ title, players }) {
+function LeagueRanking({ title, players, statKey, statLabel }) {
     return (
-        <div className="card shadow-sm h-100">
-            <div className="card-body">
-
-                <h3 className="h5 mb-3 fw-bold">
-                    {title}
-                </h3>
-
-                <div className="table-responsive">
-                    <table className="table table-striped align-middle">
-
-                        <thead>
-                            <tr>
-                                <th>#</th>
-                                <th>Jugador</th>
-                                <th>Equipo</th>
-                                <th>Goles</th>
-                                <th>Min</th>
-                            </tr>
-                        </thead>
-
-                        <tbody>
-                            {players.map((item, index) => (
-                                <tr key={item.id ?? item.player_id}>
-
-                                    <td>
-                                        {index + 1}
-                                    </td>
-
-                                    <td className="fw-semibold">
-                                        {item.player?.name}
-                                    </td>
-
-                                    <td>
-                                        <div className="d-flex align-items-center gap-2">
-
-                                            {item.team?.logo_url && (
-                                                <img
-                                                    src={item.team.logo_url}
-                                                    alt={item.team?.name}
-                                                    width="24"
-                                                    height="24"
-                                                    style={{ objectFit: "contain" }}
-                                                />
-                                            )}
-
-                                            <span>{item.team?.name}</span>
-
-                                        </div>
-                                    </td>
-
-                                    <td>
-                                        <strong>
-                                            {item.goals ?? 0}
-                                        </strong>
-                                    </td>
-
-                                    <td>
-                                        {item.minutes ?? 0}
-                                    </td>
-
-                                </tr>
-                            ))}
-                        </tbody>
-
-                    </table>
+        <section className="ranking-card">
+            <div className="ranking-card-header">
+                <div>
+                    <span className="fdl-eyebrow">Competición</span>
+                    <h2>{title}</h2>
                 </div>
 
+                <span className="fdl-pill fdl-pill-soft">Top 10</span>
+            </div>
+
+            <div className="ranking-list">
+                {players.map((item, index) => (
+                    <RankingRow
+                        key={item.id ?? item.player_id}
+                        item={item}
+                        index={index}
+                        stat={item[statKey] ?? 0}
+                        statLabel={statLabel}
+                    />
+                ))}
+            </div>
+        </section>
+    );
+}
+
+function RankingRow({ item, index, stat, statLabel }) {
+    const position = index + 1;
+
+    return (
+        <div className={`ranking-row ${position <= 3 ? "ranking-row-featured" : ""}`}>
+            <div className="ranking-position">{position}</div>
+
+            <div className="ranking-player">
+                <strong>{item.player?.name}</strong>
+
+                <div className="team-inline ranking-team">
+                    {item.team?.logo_url && (
+                        <img
+                            src={item.team.logo_url}
+                            alt={item.team?.name}
+                            className="team-inline-logo"
+                        />
+                    )}
+                    <span>{item.team?.name}</span>
+                </div>
+            </div>
+
+            <div className="ranking-stat">
+                <strong>{stat}</strong>
+                <span>{statLabel}</span>
+            </div>
+
+            <div className="ranking-minutes">
+                {item.minutes ?? 0} min
             </div>
         </div>
     );
