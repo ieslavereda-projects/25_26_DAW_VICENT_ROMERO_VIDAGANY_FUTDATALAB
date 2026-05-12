@@ -7,6 +7,7 @@ use App\Models\MatchModel;
 use App\Models\PlayerMatchStat;
 use App\Models\TeamMatchStat;
 
+
 class MatchController extends Controller
 {
     public function index()
@@ -353,6 +354,27 @@ class MatchController extends Controller
                 'general' => $this->calculateStats($match->away_team_id, $awayGeneral),
                 'away_only' => $this->calculateStats($match->away_team_id, $awayAway),
             ],
+        ]);
+    }
+
+    public function summary($id)
+    {
+        $match = MatchModel::with(['homeTeam', 'awayTeam', 'competition', 'season'])
+            ->findOrFail($id);
+
+        $teamStats = TeamMatchStat::where('match_id', $id)
+            ->with('team')
+            ->get();
+
+        $playerStats = PlayerMatchStat::where('match_id', $id)
+            ->with(['player', 'team'])
+            ->orderByDesc('rating')
+            ->get();
+
+        return response()->json([
+            'match' => $match,
+            'team_stats' => $teamStats,
+            'player_stats' => $playerStats,
         ]);
     }
 }

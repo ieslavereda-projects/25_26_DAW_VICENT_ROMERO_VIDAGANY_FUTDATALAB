@@ -24,3 +24,5 @@ Route::get('/matches/{id}/team-stats', [MatchController::class, 'teamStats']);
 
 Route::get('/top-scorers', [RankingController::class, 'topScorers']);
 Route::get('/top-assists', [RankingController::class, 'topAssists']);
+
+Route::get('/matches/{id}/summary', [MatchController::class, 'summary']);
