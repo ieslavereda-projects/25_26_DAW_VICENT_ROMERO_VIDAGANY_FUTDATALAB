@@ -25,11 +25,12 @@ export default function Navbar() {
 
                     <div className="navbar-nav ms-auto align-items-lg-center gap-lg-2">
 
-                        <NavLink
-                            className="nav-link"
-                            to="/matches/finished"
-                        >
-                            Partidos finalizados
+                        <NavLink className="nav-link" to="/matches/upcoming">
+                            Próximos
+                        </NavLink>
+
+                        <NavLink className="nav-link" to="/matches/finished">
+                            Finalizados
                         </NavLink>
 
                         <NavLink

@@ -6,7 +6,8 @@ import "bootstrap/dist/js/bootstrap.bundle.min.js";
 
 import Navbar from "./components/Navbar";
 import Home from "./pages/Home";
-import Matches from "./pages/Matches";
+import UpcomingMatches from "./pages/UpcomingMatches";
+import FinishedMatches from "./pages/FinishedMatches";
 import MatchDetail from "./pages/MatchDetail";
 import TopScorers from "./pages/TopScorers";
 import TopAssists from "./pages/TopAssists";
@@ -19,7 +20,8 @@ function App() {
             <main className="container py-4">
                 <Routes>
                     <Route path="/" element={<Home />} />
-                    <Route path="/matches/finished" element={<Matches />} />
+                    <Route path="/matches/upcoming" element={<UpcomingMatches />} />
+                    <Route path="/matches/finished" element={<FinishedMatches />} />
                     <Route path="/matches/:id" element={<MatchDetail />} />
                     <Route path="/top-scorers" element={<TopScorers />} />
                     <Route path="/top-assists" element={<TopAssists />} />
