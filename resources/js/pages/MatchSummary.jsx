@@ -8,6 +8,7 @@ export default function MatchSummary() {
     const [match, setMatch] = useState(null);
     const [summary, setSummary] = useState(null);
     const [loading, setLoading] = useState(true);
+    const [activeTab, setActiveTab] = useState("teamStats");
 
     useEffect(() => {
         Promise.all([
@@ -32,138 +33,93 @@ export default function MatchSummary() {
 
     const fecha = new Date(match.kickoff_at).toLocaleString("es-ES", {
         day: "2-digit",
-        month: "2-digit",
+        month: "short",
         year: "numeric",
         hour: "2-digit",
         minute: "2-digit",
     });
 
     return (
-        <div>
-            <Link to="/matches/finished" className="btn btn-outline-secondary btn-sm mb-4">
+        <div className="fdl-page match-summary-page">
+            <Link to="/matches/finished" className="fdl-back-link">
                 ← Volver a finalizados
             </Link>
 
-            <div className="card shadow-sm mb-4">
-                <div className="card-body">
-
-                    <div className="text-center mb-3">
-                        <span className="badge bg-secondary">
-                            {match.competition?.name}
-                        </span>
-                    </div>
-
-                    <div className="row align-items-center text-center">
-
-                        <div className="col-4">
-                            {match.home_team?.logo_url && (
-                                <img
-                                    src={match.home_team.logo_url}
-                                    alt={match.home_team?.name}
-                                    width="90"
-                                    height="90"
-                                    style={{ objectFit: "contain" }}
-                                    className="mb-3"
-                                />
-                            )}
-
-                            <h2 className="h5 fw-bold">
-                                {match.home_team?.name}
-                            </h2>
-                        </div>
-
-                        <div className="col-4">
-                            <div className="display-5 fw-bold mb-2">
-                                {match.home_score} - {match.away_score}
-                            </div>
-
-                            <p className="mb-1">
-                                <strong>Fecha:</strong> {fecha}
-                            </p>
-
-                            <p className="mb-1">
-                                <strong>Jornada:</strong> {match.matchday}
-                            </p>
-
-                            <p className="mb-0">
-                                <strong>Temporada:</strong> {match.season?.name}
-                            </p>
-                        </div>
-
-                        <div className="col-4">
-                            {match.away_team?.logo_url && (
-                                <img
-                                    src={match.away_team.logo_url}
-                                    alt={match.away_team?.name}
-                                    width="90"
-                                    height="90"
-                                    style={{ objectFit: "contain" }}
-                                    className="mb-3"
-                                />
-                            )}
-
-                            <h2 className="h5 fw-bold">
-                                {match.away_team?.name}
-                            </h2>
-                        </div>
-
-                    </div>
-
+            <section className="match-hero match-summary-hero">
+                <div className="match-hero-top">
+                    <span className="league-pill">{match.competition?.name}</span>
+                    <span className="matchday-pill">J{match.matchday ?? "-"}</span>
                 </div>
-            </div>
 
-            {loading && <p>Cargando estadísticas del partido...</p>}
+                <div className="match-hero-main">
+                    <HeroTeam team={match.home_team} />
 
-        {!loading && summary && (
-            <>
-                <ul className="nav nav-tabs mb-4" role="tablist">
-                    <li className="nav-item" role="presentation">
+                    <div className="match-score-center">
+                        <span className="match-status-pill summary-status">Finalizado</span>
+                        <strong>
+                            {match.home_score} - {match.away_score}
+                        </strong>
+                        <span>{fecha}</span>
+                    </div>
+
+                    <HeroTeam team={match.away_team} />
+                </div>
+
+                <div className="match-hero-meta">
+                    <span>Temporada: {match.season?.name ?? "-"}</span>
+   
+                </div>
+            </section>
+
+            {!summary && (
+                <div className="fdl-card p-4">
+                    No hay resumen estadístico disponible para este partido.
+                </div>
+            )}
+
+            {summary && (
+                <>
+                    <div className="fdl-tabs">
                         <button
-                            className="nav-link active"
-                            data-bs-toggle="tab"
-                            data-bs-target="#teamStats"
                             type="button"
-                            role="tab"
+                            className={activeTab === "teamStats" ? "active" : ""}
+                            onClick={() => setActiveTab("teamStats")}
                         >
                             Estadísticas del partido
                         </button>
-                    </li>
 
-                    <li className="nav-item" role="presentation">
                         <button
-                            className="nav-link"
-                            data-bs-toggle="tab"
-                            data-bs-target="#playerStats"
                             type="button"
-                            role="tab"
+                            className={activeTab === "playerStats" ? "active" : ""}
+                            onClick={() => setActiveTab("playerStats")}
                         >
                             Rendimiento de jugadores
                         </button>
-                    </li>
-                </ul>
+                    </div>
 
-                <div className="tab-content">
-                    <div
-                        className="tab-pane fade show active"
-                        id="teamStats"
-                        role="tabpanel"
-                    >
+                    {activeTab === "teamStats" && (
                         <TeamStatsSection stats={summary.team_stats} />
-                    </div>
+                    )}
 
-                    <div
-                        className="tab-pane fade"
-                        id="playerStats"
-                        role="tabpanel"
-                    >
+                    {activeTab === "playerStats" && (
                         <PlayerStatsSection
-                            players={summary.player_stats}
-                            match={summary.match}
+                            players={summary.player_stats ?? []}
+                            match={summary.match ?? match}
                         />
-                    </div>
-                </div>
-            </>
-        )}
+                    )}
+                </>
+            )}
+        </div>
+    );
+}
+
+function HeroTeam({ team }) {
+    return (
+        <div className="match-hero-team">
+            <div className="match-hero-logo">
+                {team?.logo_url && <img src={team.logo_url} alt={team.name} />}
+            </div>
+            <h1>{team?.name}</h1>
         </div>
     );
 }
@@ -171,7 +127,7 @@ export default function MatchSummary() {
 function TeamStatsSection({ stats }) {
     if (!stats || stats.length < 2) {
         return (
-            <div className="alert alert-warning">
+            <div className="fdl-card p-4">
                 No hay estadísticas de equipo para este partido.
             </div>
         );
@@ -180,82 +136,114 @@ function TeamStatsSection({ stats }) {
     const home = stats[0];
     const away = stats[1];
 
+    const rows = [
+        {
+            label: "Posesión",
+            home: home.raw_stats?.stats?.overview?.ball_possession?.all?.home ?? 0,
+            away: away.raw_stats?.stats?.overview?.ball_possession?.all?.away ?? 0,
+            suffix: "%",
+            type: "percent",
+        },
+        {
+            label: "xG",
+            home: home.raw_stats?.stats?.overview?.expected_goals?.all?.home ?? 0,
+            away: away.raw_stats?.stats?.overview?.expected_goals?.all?.away ?? 0,
+        },
+        {
+            label: "Remates",
+            home: home.raw_stats?.stats?.overview?.total_shots?.all?.home ?? 0,
+            away: away.raw_stats?.stats?.overview?.total_shots?.all?.away ?? 0,
+        },
+        {
+            label: "Grandes ocasiones",
+            home: home.raw_stats?.stats?.overview?.big_chances?.all?.home ?? 0,
+            away: away.raw_stats?.stats?.overview?.big_chances?.all?.away ?? 0,
+        },
+        {
+            label: "Remates dentro área",
+            home: home.raw_stats?.stats?.shots?.shots_inside_box?.all?.home ?? 0,
+            away: away.raw_stats?.stats?.shots?.shots_inside_box?.all?.away ?? 0,
+        },
+        {
+            label: "Corners",
+            home: home.raw_stats?.stats?.overview?.corner_kicks?.all?.home ?? 0,
+            away: away.raw_stats?.stats?.overview?.corner_kicks?.all?.away ?? 0,
+        },
+        {
+            label: "Paradas portero",
+            home: home.raw_stats?.stats?.overview?.goalkeeper_saves?.all?.home ?? 0,
+            away: away.raw_stats?.stats?.overview?.goalkeeper_saves?.all?.away ?? 0,
+        },
+        {
+            label: "Faltas",
+            home: home.raw_stats?.stats?.overview?.fouls?.all?.home ?? 0,
+            away: away.raw_stats?.stats?.overview?.fouls?.all?.away ?? 0,
+        },
+        {
+            label: "Amarillas",
+            home: home.raw_stats?.stats?.overview?.yellow_cards?.all?.home ?? 0,
+            away: away.raw_stats?.stats?.overview?.yellow_cards?.all?.away ?? 0,
+        },
+    ];
+
     return (
-        <div className="card shadow-sm mb-4">
-            <div className="card-body">
-                <h2 className="h5 fw-bold mb-3">Estadísticas del partido</h2>
-
-                <table className="table align-middle">
-                    <tbody>
-
-                        <StatRow
-                            label="Posesión"
-                            home={`${home.raw_stats?.stats?.overview?.ball_possession?.all?.home ?? 0}%`}
-                            away={`${away.raw_stats?.stats?.overview?.ball_possession?.all?.away ?? 0}%`}
-                        />
-
-                        <StatRow
-                            label="xG"
-                            home={home.raw_stats?.stats?.overview?.expected_goals?.all?.home ?? 0}
-                            away={away.raw_stats?.stats?.overview?.expected_goals?.all?.away ?? 0}
-                        />
-
-                        <StatRow
-                            label="Remates"
-                            home={home.raw_stats?.stats?.overview?.total_shots?.all?.home ?? 0}
-                            away={away.raw_stats?.stats?.overview?.total_shots?.all?.away ?? 0}
-                        />
-
-                        <StatRow
-                            label="Grandes ocasiones"
-                            home={home.raw_stats?.stats?.overview?.big_chances?.all?.home ?? 0}
-                            away={away.raw_stats?.stats?.overview?.big_chances?.all?.away ?? 0}
-                        />
-
-                        <StatRow
-                            label="Remates dentro área"
-                            home={home.raw_stats?.stats?.shots?.shots_inside_box?.all?.home ?? 0}
-                            away={away.raw_stats?.stats?.shots?.shots_inside_box?.all?.away ?? 0}
-                        />
-
-                        <StatRow
-                            label="Corners"
-                            home={home.raw_stats?.stats?.overview?.corner_kicks?.all?.home ?? 0}
-                            away={away.raw_stats?.stats?.overview?.corner_kicks?.all?.away ?? 0}
-                        />
-
-                        <StatRow
-                            label="Paradas portero"
-                            home={home.raw_stats?.stats?.overview?.goalkeeper_saves?.all?.home ?? 0}
-                            away={away.raw_stats?.stats?.overview?.goalkeeper_saves?.all?.away ?? 0}
-                        />
-
-                        <StatRow
-                            label="Faltas"
-                            home={home.raw_stats?.stats?.overview?.fouls?.all?.home ?? 0}
-                            away={away.raw_stats?.stats?.overview?.fouls?.all?.away ?? 0}
-                        />
-
-                        <StatRow
-                            label="Amarillas"
-                            home={home.raw_stats?.stats?.overview?.yellow_cards?.all?.home ?? 0}
-                            away={away.raw_stats?.stats?.overview?.yellow_cards?.all?.away ?? 0}
-                        />
-
-                    </tbody>
-                </table>
+        <section className="fdl-card summary-section">
+            <div className="section-title">
+                <span className="fdl-eyebrow">Post partido</span>
+                <h2>Estadísticas del partido</h2>
+                <p>Comparativa principal entre ambos equipos.</p>
             </div>
-        </div>
+
+            <div className="match-stats-list">
+                {rows.map((row) => (
+                    <StatCompareRow
+                        key={row.label}
+                        label={row.label}
+                        home={row.home}
+                        away={row.away}
+                        suffix={row.suffix}
+                        type={row.type}
+                    />
+                ))}
+            </div>
+        </section>
     );
 }
 
-function StatRow({ label, home, away }) {
+function StatCompareRow({ label, home, away, suffix = "", type = "number" }) {
+    const homeNumber = Number(home) || 0;
+    const awayNumber = Number(away) || 0;
+
+    let homePercent = 50;
+    let awayPercent = 50;
+
+    if (type === "percent") {
+        homePercent = homeNumber;
+        awayPercent = awayNumber;
+    } else {
+        const total = homeNumber + awayNumber;
+        homePercent = total > 0 ? (homeNumber / total) * 100 : 50;
+        awayPercent = total > 0 ? (awayNumber / total) * 100 : 50;
+    }
+
     return (
-        <tr>
-            <td className="fw-bold text-start">{home ?? "-"}</td>
-            <td className="text-center text-muted">{label}</td>
-            <td className="fw-bold text-end">{away ?? "-"}</td>
-        </tr>
+        <div className="stat-compare-row">
+            <div className="stat-compare-values">
+                <strong>{home}{suffix}</strong>
+                <span>{label}</span>
+                <strong>{away}{suffix}</strong>
+            </div>
+
+            <div className="stat-compare-bars">
+                <div className="stat-bar stat-bar-home">
+                    <span style={{ width: `${homePercent}%` }}></span>
+                </div>
+
+                <div className="stat-bar stat-bar-away">
+                    <span style={{ width: `${awayPercent}%` }}></span>
+                </div>
+            </div>
+        </div>
     );
 }
 
@@ -271,67 +259,73 @@ function PlayerStatsSection({ players, match }) {
     );
 
     return (
-        <div className="card shadow-sm">
-            <div className="card-body">
-                <h2 className="h5 fw-bold mb-4">Rendimiento de jugadores</h2>
+        <section className="summary-section">
+            <div className="section-title">
+                <span className="fdl-eyebrow">Jugadores</span>
+                <h2>Rendimiento de jugadores</h2>
+                <p>Minutos, goles, asistencias, remates y valoración individual.</p>
+            </div>
 
-                <div className="row g-4">
-                    <div className="col-md-6">
-                        <PlayerTable
-                            title={match.home_team?.name}
-                            players={homePlayers}
-                        />
-                    </div>
+            <div className="row g-4">
+                <div className="col-lg-6">
+                    <PlayerTable
+                        title={match.home_team?.name}
+                        players={homePlayers}
+                    />
+                </div>
 
-                    <div className="col-md-6">
-                        <PlayerTable
-                            title={match.away_team?.name}
-                            players={awayPlayers}
-                        />
-                    </div>
+                <div className="col-lg-6">
+                    <PlayerTable
+                        title={match.away_team?.name}
+                        players={awayPlayers}
+                    />
                 </div>
             </div>
+        </section>
+    );
+}
+
+function PlayerTable({ title, players }) {
+    return (
+        <div className="fdl-card player-table-card">
+            <h3>{title}</h3>
+
+            {players.length === 0 && (
+                <p className="mb-0 text-muted">No hay datos de jugadores disponibles.</p>
+            )}
+
+            {players.length > 0 && (
+                <div className="player-stats-list">
+                    {players.map((stat) => (
+                        <div className="player-stat-row" key={stat.id}>
+                            <div className="player-stat-name">
+                                <strong>{stat.player?.name}</strong>
+                                <span>{stat.minutes ?? 0} min</span>
+                            </div>
+
+                            <div className="player-stat-metrics">
+                                <Metric label="G" value={stat.goals ?? 0} />
+                                <Metric label="A" value={stat.assists ?? 0} />
+                                <Metric label="REM" value={stat.shots ?? 0} />
+                                <Metric
+                                    label="RAT"
+                                    value={stat.rating ? Number(stat.rating).toFixed(2) : "-"}
+                                    highlight
+                                />
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            )}
         </div>
     );
 }
-function PlayerTable({ title, players }) {
+
+function Metric({ label, value, highlight = false }) {
     return (
-        <div>
-            <h3 className="h6 fw-bold mb-3">{title}</h3>
-
-            <div className="table-responsive">
-                <table className="table table-sm table-striped align-middle">
-                    <thead>
-                        <tr>
-                            <th>Jugador</th>
-                            <th>Min</th>
-                            <th>G</th>
-                            <th>A</th>
-                            <th>Remates</th>
-                            <th>Rating</th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
-                        {players.map((stat) => (
-                            <tr key={stat.id}>
-                                <td className="fw-semibold">
-                                    {stat.player?.name}
-                                </td>
-                                <td>{stat.minutes ?? 0}</td>
-                                <td>{stat.goals ?? 0}</td>
-                                <td>{stat.assists ?? 0}</td>
-                                <td>{stat.shots ?? 0}</td>
-                                <td>
-                                    <strong>
-                                        {stat.rating ? Number(stat.rating).toFixed(2) : "-"}
-                                    </strong>
-                                </td>
-                            </tr>
-                        ))}
-                    </tbody>
-                </table>
-            </div>
+        <div className={`player-metric ${highlight ? "player-metric-highlight" : ""}`}>
+            <strong>{value}</strong>
+            <span>{label}</span>
         </div>
     );
 }

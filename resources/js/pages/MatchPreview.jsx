@@ -2,8 +2,10 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import api from "../services/api";
 
-export default function MatchDetail() {
+export default function MatchPreview() {
     const { id } = useParams();
+
+    const [activeTab, setActiveTab] = useState("resumen");
     const [match, setMatch] = useState(null);
     const [loading, setLoading] = useState(true);
     const [form, setForm] = useState(null);
@@ -22,296 +24,305 @@ export default function MatchDetail() {
             .catch((error) => console.error("Error cargando forma reciente:", error));
 
         api.get(`/matches/${id}/highlighted-players`)
-        .then((response) => setHighlightedPlayers(response.data))
-        .catch((error) => console.error("Error cargando jugadores destacados:", error));    
-        
+            .then((response) => setHighlightedPlayers(response.data))
+            .catch((error) => console.error("Error cargando jugadores destacados:", error));
+
         api.get(`/matches/${id}/fantasy`)
-        .then((response) => setFantasy(response.data))
-        .catch((error) => console.error("Error cargando recomendaciones:", error));
+            .then((response) => setFantasy(response.data))
+            .catch((error) => console.error("Error cargando recomendaciones:", error));
 
         api.get(`/matches/${id}/team-stats`)
-        .then((response) => setTeamStats(response.data))
-        .catch((error) => console.error("Error cargando estadísticas:", error));
-
+            .then((response) => setTeamStats(response.data))
+            .catch((error) => console.error("Error cargando estadísticas:", error));
     }, [id]);
 
-    if (loading) return <p>Cargando partido...</p>;
+    if (loading) {
+        return <div className="fdl-card p-4">Cargando previa del partido...</div>;
+    }
 
     if (!match) {
-        return <div className="alert alert-danger">No se ha encontrado el partido.</div>;
+        return <div className="fdl-card p-4">No se ha encontrado el partido.</div>;
     }
 
     const fecha = new Date(match.kickoff_at).toLocaleString("es-ES", {
         day: "2-digit",
-        month: "2-digit",
+        month: "short",
         year: "numeric",
         hour: "2-digit",
         minute: "2-digit",
     });
 
     return (
-        <div>
-            <Link to="/" className="btn btn-outline-secondary btn-sm mb-4">
-                ← Volver
+        <div className="fdl-page match-preview-page">
+            <Link to="/matches/upcoming" className="fdl-back-link">
+                ← Volver a próximos
             </Link>
 
-            <div className="card shadow-sm mb-4">
-                <div className="card-body">
-                    <span className="badge bg-secondary mb-3">
-                        {match.competition?.name}
-                    </span>
-
-                    <h1 className="fw-bold mb-3">
-                        {match.home_team?.name} vs {match.away_team?.name}
-                    </h1>
-
-                    <p className="mb-1"><strong>Fecha:</strong> {fecha}</p>
-                    <p className="mb-1"><strong>Temporada:</strong> {match.season?.name}</p>
-                    <p className="mb-1"><strong>Estado:</strong> {match.status}</p>
-
-                    {match.status === "finished" && (
-                        <p className="mb-0">
-                            <strong>Marcador:</strong> {match.home_score} - {match.away_score}
-                        </p>
-                    )}
-                </div>
-            </div>
-
-            <ul className="nav nav-tabs mb-4">
-                <li className="nav-item">
-                    <button className="nav-link active" data-bs-toggle="tab" data-bs-target="#resumen">
-                        Resumen
-                    </button>
-                </li>
-                <li className="nav-item">
-                    <button className="nav-link" data-bs-toggle="tab" data-bs-target="#forma">
-                        Forma reciente
-                    </button>
-                </li>
-                <li className="nav-item">
-                    <button className="nav-link" data-bs-toggle="tab" data-bs-target="#jugadores">
-                        Jugadores destacados
-                    </button>
-                </li>
-                <li className="nav-item">
-                    <button className="nav-link" data-bs-toggle="tab" data-bs-target="#fantasy">
-                        Recomendaciones fantasy
-                    </button>
-                </li>
-                <li className="nav-item">
-                    <button className="nav-link" data-bs-toggle="tab" data-bs-target="#estadisticas">
-                        Estadísticas
-                    </button>
-                </li>
-            </ul>
-
-            <div className="tab-content">
-                <div className="tab-pane fade show active" id="resumen">
-                    <h3>Resumen del partido</h3>
-                    <p>Información general del encuentro y contexto de la previa.</p>
+            <section className="match-hero">
+                <div className="match-hero-top">
+                    <span className="league-pill">{match.competition?.name}</span>
+                    <span className="matchday-pill">J{match.matchday ?? "-"}</span>
                 </div>
 
-                <div className="tab-pane fade" id="forma">
-                <h3 className="mb-3">Forma reciente</h3>
+                <div className="match-hero-main">
+                    <HeroTeam team={match.home_team} />
 
-                {!form && <p>Cargando...</p>}
-
-                {form && (
-                    <div className="row">
-                        <div className="col-md-6">
-                            <h5>{match.home_team?.name}</h5>
-                            {form.home.map((m) => (
-                                <Link to={`/matches/${m.id}`} key={m.id} className="text-decoration-none">
-                                    <div className="card mb-2 hover-shadow">
-                                        <div className="card-body py-2">
-                                            <div>
-                                                <strong>
-                                                    {m.home_team?.name} {m.home_score} - {m.away_score} {m.away_team?.name}
-                                                </strong>
-                                            </div>
-                                            <small className="text-muted">
-                                                {new Date(m.kickoff_at).toLocaleDateString("es-ES")}
-                                            </small>
-                                        </div>
-                                    </div>
-                                </Link>
-                            ))}
-                        </div>
-
-                        <div className="col-md-6">
-                            <h5>{match.away_team?.name}</h5>
-                            {form.away.map((m) => (
-                                <Link to={`/matches/${m.id}`} key={m.id} className="text-decoration-none">
-                                <div className="card mb-2 hover-shadow" key={m.id}>
-                                    <div className="card-body py-2">
-                                        <div>
-                                            <strong>
-                                                {m.home_team?.name} {m.home_score} - {m.away_score} {m.away_team?.name}
-                                            </strong>
-                                        </div>
-                                        <small className="text-muted">
-                                            {new Date(m.kickoff_at).toLocaleDateString("es-ES")}
-                                        </small>
-                                    </div>
-                                </div>
-                                </Link>
-                            ))}
-                        </div>
+                    <div className="match-hero-center">
+                        <span className="match-status-pill">Próximo</span>
+                        <strong>VS</strong>
+                        <span>{fecha}</span>
                     </div>
-                )}
+
+                    <HeroTeam team={match.away_team} />
+                </div>
+
+                <div className="match-hero-meta">
+                    <span>Temporada: {match.season?.name ?? "-"}</span>
+                    <span>Estado: {match.status}</span>
+                </div>
+            </section>
+
+            <div className="fdl-tabs">
+                {[
+                    ["resumen", "Resumen"],
+                    ["forma", "Forma reciente"],
+                    ["jugadores", "Jugadores destacados"],
+                    ["fantasy", "Recomendaciones fantasy"],
+                    ["estadisticas", "Estadísticas"],
+                ].map(([key, label]) => (
+                    <button
+                        key={key}
+                        type="button"
+                        className={activeTab === key ? "active" : ""}
+                        onClick={() => setActiveTab(key)}
+                    >
+                        {label}
+                    </button>
+                ))}
             </div>
 
-                <div className="tab-pane fade" id="jugadores">
-                    <h3 className="mb-3">Jugadores destacados</h3>
+            {activeTab === "resumen" && (
+                <section className="fdl-card preview-section">
+                    <span className="fdl-eyebrow">Previa</span>
+                    <h2>Resumen del partido</h2>
+                    <p>
+                        Encuentro entre <strong>{match.home_team?.name}</strong> y{" "}
+                        <strong>{match.away_team?.name}</strong>. Desde esta vista puedes revisar forma reciente,
+                        jugadores destacados, recomendaciones fantasy y estadísticas comparativas antes del partido.
+                    </p>
+                </section>
+            )}
 
-                    {!highlightedPlayers && <p>Cargando jugadores destacados...</p>}
+            {activeTab === "forma" && (
+                <section className="preview-section">
+                    <SectionTitle title="Forma reciente" subtitle="Últimos partidos disputados por cada equipo." />
+
+                    {!form && <div className="fdl-card p-4">Cargando forma reciente...</div>}
+
+                    {form && (
+                        <div className="row g-4">
+                            <RecentFormColumn team={match.home_team} matches={form.home} />
+                            <RecentFormColumn team={match.away_team} matches={form.away} />
+                        </div>
+                    )}
+                </section>
+            )}
+
+            {activeTab === "jugadores" && (
+                <section className="preview-section">
+                    <SectionTitle title="Jugadores destacados" subtitle="Jugadores con mejor rendimiento reciente." />
+
+                    {!highlightedPlayers && <div className="fdl-card p-4">Cargando jugadores destacados...</div>}
 
                     {highlightedPlayers && (
-                        <div className="row">
-                            <div className="col-md-6">
-                                <h5>{match.home_team?.name}</h5>
+                        <div className="row g-4">
+                            <PlayersColumn team={match.home_team} players={highlightedPlayers.home} side="home" />
+                            <PlayersColumn team={match.away_team} players={highlightedPlayers.away} side="away" />
+                        </div>
+                    )}
+                </section>
+            )}
 
-                                {highlightedPlayers.home.map((stat, index) => (
-                                    <div className="card mb-2" key={`home-${stat.player?.id ?? stat.player_id ?? index}`}>
-                                        <div className="card-body py-2">
-                                            <strong>
-                                                #{index + 1} {stat.player?.name}
-                                            </strong>
-                                            <div className="text-muted small">
-                                                {stat.goals ?? 0} goles · {stat.assists ?? 0} asistencias · {stat.minutes ?? 0} min
-                                            </div>
-                                        </div>
-                                    </div>
-                                ))}
+            {activeTab === "fantasy" && (
+                <section className="preview-section">
+                    <SectionTitle title="Recomendaciones fantasy" subtitle="Opciones destacadas según datos recientes." />
+
+                    {!fantasy && <div className="fdl-card p-4">Cargando recomendaciones...</div>}
+
+                    {fantasy && (
+                        <div className="row g-4">
+                            {[fantasy.home, fantasy.away].map((teamBlock, index) => (
+                                <FantasyColumn key={teamBlock.team?.id ?? index} teamBlock={teamBlock} />
+                            ))}
+                        </div>
+                    )}
+                </section>
+            )}
+
+            {activeTab === "estadisticas" && (
+                <section className="preview-section">
+                    <SectionTitle title="Estadísticas de equipos" subtitle="Comparativa de rendimiento reciente." />
+
+                    {!teamStats && <div className="fdl-card p-4">Cargando estadísticas...</div>}
+
+                    {teamStats && (
+                        <div className="row g-4">
+                            <div className="col-lg-6">
+                                <StatsCard title={teamStats.home.team?.name} subtitle="Últimos 10 partidos" stats={teamStats.home.general} />
+                                <StatsCard title={teamStats.home.team?.name} subtitle="Como local" stats={teamStats.home.home_only} />
                             </div>
 
-                            <div className="col-md-6">
-                                <h5>{match.away_team?.name}</h5>
-
-                                {highlightedPlayers.away.map((stat, index) => (
-                                    <div className="card mb-2" key={`away-${stat.player?.id ?? stat.player_id ?? index}`}>
-                                        <div className="card-body py-2">
-                                            <strong>
-                                                #{index + 1} {stat.player?.name}
-                                            </strong>
-                                            <div className="text-muted small">
-                                                {stat.goals ?? 0} goles · {stat.assists ?? 0} asistencias · {stat.minutes ?? 0} min
-                                            </div>
-                                        </div>
-                                    </div>
-                                ))}
+                            <div className="col-lg-6">
+                                <StatsCard title={teamStats.away.team?.name} subtitle="Últimos 10 partidos" stats={teamStats.away.general} />
+                                <StatsCard title={teamStats.away.team?.name} subtitle="Como visitante" stats={teamStats.away.away_only} />
                             </div>
                         </div>
                     )}
-                </div>
+                </section>
+            )}
+        </div>
+    );
+}
 
-            <div className="tab-pane fade" id="fantasy">
-                <h3 className="mb-3">Recomendaciones fantasy</h3>
-
-                {!fantasy && <p>Cargando recomendaciones...</p>}
-
-                {fantasy && (
-                    <div className="row g-3">
-                        {[fantasy.home, fantasy.away].map((teamBlock) => (
-                            <div className="col-md-6" key={teamBlock.team?.id}>
-                                <h5>{teamBlock.team?.name}</h5>
-
-                                <div className="card mb-2">
-                                    <div className="card-body">
-                                        <h6>Jugador en racha</h6>
-                                        <strong>
-                                            {teamBlock.recommendations.player_in_form.player?.name ?? "Sin datos"}
-                                        </strong>
-                                        <p className="mb-0 mt-2">
-                                            {teamBlock.recommendations.player_in_form.reason}
-                                        </p>
-                                    </div>
-                                </div>
-
-                                <div className="card mb-2">
-                                    <div className="card-body">
-                                        <h6>Mejor asistente reciente</h6>
-                                        <strong>
-                                            {teamBlock.recommendations.top_assistant.player?.name ?? "Sin datos"}
-                                        </strong>
-                                        <p className="mb-0 mt-2">
-                                            {teamBlock.recommendations.top_assistant.reason}
-                                        </p>
-                                    </div>
-                                </div>
-
-                                <div className="card mb-2">
-                                    <div className="card-body">
-                                        <h6>Jugador más regular</h6>
-                                        <strong>
-                                            {teamBlock.recommendations.regular_player.player?.name ?? "Sin datos"}
-                                        </strong>
-                                        <p className="mb-0 mt-2">
-                                            {teamBlock.recommendations.regular_player.reason}
-                                        </p>
-                                    </div>
-                                </div>
-                            </div>
-                        ))}
-                    </div>
-                )}
+function HeroTeam({ team }) {
+    return (
+        <div className="match-hero-team">
+            <div className="match-hero-logo">
+                {team?.logo_url && <img src={team.logo_url} alt={team.name} />}
             </div>
+            <h1>{team?.name}</h1>
+        </div>
+    );
+}
 
-            <div className="tab-pane fade" id="estadisticas">
-                <h3 className="mb-3">Estadísticas de equipos</h3>
+function SectionTitle({ title, subtitle }) {
+    return (
+        <div className="section-title">
+            <span className="fdl-eyebrow">Análisis</span>
+            <h2>{title}</h2>
+            <p>{subtitle}</p>
+        </div>
+    );
+}
 
-                {!teamStats && <p>Cargando estadísticas...</p>}
+function RecentFormColumn({ team, matches }) {
+    return (
+        <div className="col-lg-6">
+            <div className="fdl-card preview-list-card">
+                <h3>{team?.name}</h3>
 
-                {teamStats && (
-                    <div className="row g-4">
-                        <div className="col-md-6">
-                            <h5>{teamStats.home.team?.name}</h5>
-
-                            <StatsCard title="Últimos 10 partidos" stats={teamStats.home.general} />
-                            <StatsCard title="Como local" stats={teamStats.home.home_only} />
-                        </div>
-
-                        <div className="col-md-6">
-                            <h5>{teamStats.away.team?.name}</h5>
-
-                            <StatsCard title="Últimos 10 partidos" stats={teamStats.away.general} />
-                            <StatsCard title="Como visitante" stats={teamStats.away.away_only} />
-                        </div>
-                    </div>
-                )}
-            </div>
-
+                {matches.map((m) => (
+                    <Link to={`/matches/finished/${m.id}`} key={m.id} className="recent-match-row">
+                        <strong>
+                            {m.home_team?.name} {m.home_score} - {m.away_score} {m.away_team?.name}
+                        </strong>
+                        <span>{new Date(m.kickoff_at).toLocaleDateString("es-ES")}</span>
+                    </Link>
+                ))}
             </div>
         </div>
     );
 }
 
-function StatsCard({ title, stats }) {
+function PlayersColumn({ team, players, side }) {
+    return (
+        <div className="col-lg-6">
+            <div className="fdl-card preview-list-card">
+                <h3>{team?.name}</h3>
+
+                {players.map((stat, index) => (
+                    <div className="player-preview-row" key={`${side}-${stat.player?.id ?? stat.player_id ?? index}`}>
+                        <span className="ranking-position">{index + 1}</span>
+
+                        <div>
+                            <strong>{stat.player?.name ?? "Sin datos"}</strong>
+                            <small>
+                                {stat.goals ?? 0} goles · {stat.assists ?? 0} asistencias · {stat.minutes ?? 0} min
+                            </small>
+                        </div>
+                    </div>
+                ))}
+            </div>
+        </div>
+    );
+}
+
+function FantasyColumn({ teamBlock }) {
+    const recommendations = teamBlock.recommendations ?? {};
+
+    return (
+        <div className="col-lg-6">
+            <div className="fdl-card fantasy-card">
+                <h3>{teamBlock.team?.name}</h3>
+
+                <FantasyItem
+                    label="Jugador en racha"
+                    item={recommendations.player_in_form}
+                />
+
+                <FantasyItem
+                    label="Mejor asistente reciente"
+                    item={recommendations.top_assistant}
+                />
+
+                <FantasyItem
+                    label="Jugador más regular"
+                    item={recommendations.regular_player}
+                />
+            </div>
+        </div>
+    );
+}
+
+function FantasyItem({ label, item }) {
+    return (
+        <div className="fantasy-item">
+            <span>{label}</span>
+            <strong>{item?.player?.name ?? "Sin datos"}</strong>
+            <p>{item?.reason ?? "No hay información suficiente."}</p>
+        </div>
+    );
+}
+
+function StatsCard({ title, subtitle, stats }) {
     if (!stats) {
         return (
-            <div className="card mb-3">
-                <div className="card-body">
-                    <h6>{title}</h6>
-                    <p className="mb-0 text-muted">No hay datos suficientes.</p>
-                </div>
+            <div className="fdl-card stats-preview-card">
+                <h3>{title}</h3>
+                <p className="mb-0 text-muted">No hay datos suficientes.</p>
             </div>
         );
     }
 
     return (
-        <div className="card mb-3">
-            <div className="card-body">
-                <h6>{title}</h6>
-                <p><strong>Partidos analizados:</strong> {stats.matches}</p>
-                <p><strong>BTTS:</strong> {stats.btts}%</p>
-                <p><strong>Over 2.5:</strong> {stats.over25}%</p>
-                <p><strong>Media goles a favor:</strong> {stats.avg_goals_for}</p>
-                <p><strong>Media goles en contra:</strong> {stats.avg_goals_against}</p>
-                <p><strong>Media remates:</strong> {stats.avg_shots}</p>
-                <p><strong>Media remates a puerta:</strong> {stats.avg_shots_on_target}</p>
-                <p><strong>Media corners:</strong> {stats.avg_corners}</p>
-                <p className="mb-0"><strong>Posesión media:</strong> {stats.avg_possession}%</p>
+        <div className="fdl-card stats-preview-card">
+            <div className="stats-preview-header">
+                <div>
+                    <h3>{title}</h3>
+                    <span>{subtitle}</span>
+                </div>
+                <strong>{stats.matches} partidos</strong>
             </div>
+
+            <div className="stats-grid">
+                <Stat label="BTTS" value={`${stats.btts}%`} />
+                <Stat label="Over 2.5" value={`${stats.over25}%`} />
+                <Stat label="Goles favor" value={stats.avg_goals_for} />
+                <Stat label="Goles contra" value={stats.avg_goals_against} />
+                <Stat label="Remates" value={stats.avg_shots} />
+                <Stat label="A puerta" value={stats.avg_shots_on_target} />
+                <Stat label="Corners" value={stats.avg_corners} />
+                <Stat label="Posesión" value={`${stats.avg_possession}%`} />
+            </div>
+        </div>
+    );
+}
+
+function Stat({ label, value }) {
+    return (
+        <div className="stat-mini">
+            <strong>{value ?? "-"}</strong>
+            <span>{label}</span>
         </div>
     );
 }
