@@ -11,7 +11,7 @@
 <nav class="navbar navbar-dark bg-dark">
     <div class="container">
         <a class="navbar-brand fw-bold" href="/">
-            FutDataLab Admin
+            FutDataLab Admin 
         </a>
 
         <a href="/" class="btn btn-outline-light btn-sm">

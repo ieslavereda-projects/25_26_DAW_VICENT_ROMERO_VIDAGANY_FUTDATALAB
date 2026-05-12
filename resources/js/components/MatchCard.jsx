@@ -16,18 +16,26 @@ export default function MatchCard({ match }) {
                     <span className="badge bg-secondary mb-3">
                         {match.competition?.name}
                     </span>
+                    
+                    <p className="mb-2">
+                        JORNADA <strong>{match.matchday ?? "-"}</strong>
+                    </p>
+
 
                     <div className="d-flex align-items-center justify-content-between mb-3">
                         <TeamBadge team={match.home_team} />
                         <span className="fw-bold mx-2">vs</span>
                         <TeamBadge team={match.away_team} />
                     </div>
+                    
+                    {match.status === "finished" && (
+                        <p className="mb-3">
+                            Resultado: <strong>{match.home_score} - {match.away_score}</strong>
+                        </p>
+                    )}
 
                     <p className="text-muted mb-2">{fecha}</p>
 
-                    <p className="mb-3">
-                        Estado: <strong>{match.status}</strong>
-                    </p>
 
                     <Link
                         to={`/matches/${match.id}`}
