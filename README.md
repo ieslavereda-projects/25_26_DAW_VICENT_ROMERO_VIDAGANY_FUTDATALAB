@@ -1,9 +1,10 @@
 # FutDataLab
 
 <p align="center">
-  <img src="./docs/assets/futdatalab-logo.png" alt="FutDataLab Logo" width="220">
-</p>
 
+![FutDataLab Logo](docs/assets/futdatalab-logo.png)
+
+</p>
 ## Descripción
 
 FutDataLab es una aplicación web desarrollada como Trabajo de Fin de Grado (TFG) del ciclo superior de Desarrollo de Aplicaciones Web (DAW).
