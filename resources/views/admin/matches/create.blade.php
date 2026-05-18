@@ -7,165 +7,9 @@
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 
-    <style>
-        :root {
-            --fd-dark: #101820;
-            --fd-primary: #16a34a;
-            --fd-muted: #64748b;
-        }
-
-        body {
-            min-height: 100vh;
-            background:
-                radial-gradient(circle at top left, rgba(22, 163, 74, 0.08), transparent 28%),
-                linear-gradient(180deg, #f5f8fa 0%, #eef3f2 100%);
-            font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-        }
-
-        .admin-navbar {
-            background: var(--fd-dark);
-            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.16);
-        }
-
-        .navbar-brand {
-            font-weight: 900;
-            letter-spacing: -0.04em;
-        }
-
-        .navbar-brand::after {
-            content: "";
-            display: inline-block;
-            width: 8px;
-            height: 8px;
-            margin-left: 6px;
-            border-radius: 999px;
-            background: var(--fd-primary);
-        }
-
-        .admin-shell {
-            max-width: 980px;
-        }
-
-        .fdl-back-link {
-            display: inline-flex;
-            margin-bottom: 1.25rem;
-            padding: 0.5rem 0.85rem;
-            border: 1px solid #cbd5e1;
-            border-radius: 999px;
-            color: #334155;
-            font-size: 0.86rem;
-            font-weight: 800;
-            text-decoration: none;
-            transition: all 0.2s ease;
-        }
-
-        .fdl-back-link:hover {
-            background: #0f172a;
-            color: #ffffff;
-            transform: translateY(-1px);
-        }
-
-        .admin-page-header {
-            margin-bottom: 1.5rem;
-        }
-
-        .admin-eyebrow {
-            display: inline-flex;
-            margin-bottom: 0.35rem;
-            color: var(--fd-primary);
-            font-size: 0.75rem;
-            font-weight: 900;
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
-        }
-
-        .admin-page-header h1 {
-            margin: 0;
-            color: #0f172a;
-            font-size: clamp(2rem, 4vw, 2.6rem);
-            font-weight: 950;
-            letter-spacing: -0.05em;
-        }
-
-        .admin-page-header p {
-            margin: 0.45rem 0 0;
-            color: var(--fd-muted);
-            font-weight: 500;
-        }
-
-        .admin-form-card {
-            border: 1px solid rgba(226, 232, 240, 0.9);
-            border-radius: 28px;
-            background:
-                radial-gradient(circle at top right, rgba(22, 163, 74, 0.08), transparent 34%),
-                rgba(255,255,255,0.96);
-            box-shadow: 0 20px 42px rgba(15, 23, 42, 0.08);
-            overflow: hidden;
-        }
-
-        .admin-form-body {
-            padding: 1.8rem;
-        }
-
-        .form-label {
-            color: #0f172a;
-            font-size: 0.9rem;
-            font-weight: 850;
-        }
-
-        .form-control,
-        .form-select {
-            height: 52px;
-            border: 1px solid #dbe3ea;
-            border-radius: 16px;
-            padding-left: 1rem;
-            font-weight: 600;
-            box-shadow: none !important;
-        }
-
-        .form-control:focus,
-        .form-select:focus {
-            border-color: var(--fd-primary);
-        }
-
-        .admin-submit-btn {
-            min-width: 220px;
-            height: 52px;
-            border: 0;
-            border-radius: 999px;
-            background: var(--fd-dark);
-            color: #ffffff;
-            font-weight: 850;
-            transition: all 0.2s ease;
-        }
-
-        .admin-submit-btn:hover {
-            background: var(--fd-primary);
-            transform: translateY(-1px);
-        }
-
-        .alert {
-            border: 0;
-            border-radius: 18px;
-            font-weight: 700;
-        }
-
-        .text-danger.small {
-            margin-top: 0.35rem;
-            font-weight: 700;
-        }
-
-        @media (max-width: 768px) {
-            .admin-form-body {
-                padding: 1.25rem;
-            }
-
-            .admin-submit-btn {
-                width: 100%;
-            }
-        }
-    </style>
+@vite('resources/css/admin/create-match.css')
 </head>
+
 
 <body>
 
@@ -193,7 +37,7 @@
         </h1>
 
         <p>
-            Crea manualmente un nuevo encuentro para mostrarlo en la sección de próximos partidos.
+            Añade los partidos de las próximas jornadas.
         </p>
     </header>
 
@@ -215,7 +59,7 @@
                             Competición
                         </label>
 
-                        <select name="competition_id" class="form-select" required>
+                        <select name="competition_id" id="competition_id" class="form-select" required>
                             <option value="">Selecciona competición</option>
 
                             @foreach($competitions as $competition)
@@ -237,11 +81,15 @@
                             Temporada
                         </label>
 
-                        <select name="season_id" class="form-select" required>
+                        <select name="season_id" id="season_id" class="form-select" required>
                             <option value="">Selecciona temporada</option>
 
                             @foreach($seasons as $season)
-                                <option value="{{ $season->id }}" @selected(old('season_id') == $season->id)>
+                                <option
+                                    value="{{ $season->id }}"
+                                    data-competition="{{ $season->competition_id }}"
+                                    @selected(old('season_id') == $season->id)
+                                >
                                     {{ $season->name }}
                                 </option>
                             @endforeach
@@ -283,11 +131,15 @@
                             Equipo local
                         </label>
 
-                        <select name="home_team_id" class="form-select" required>
+                        <select name="home_team_id" class="form-select team-select" required>
                             <option value="">Selecciona local</option>
 
                             @foreach($teams as $team)
-                                <option value="{{ $team->id }}" @selected(old('home_team_id') == $team->id)>
+                                <option
+                                    value="{{ $team->id }}"
+                                    data-competitions="{{ $team->seasons->pluck('competition_id')->unique()->implode(',') }}"
+                                    @selected(old('home_team_id') == $team->id)
+                                >
                                     {{ $team->name }}
                                 </option>
                             @endforeach
@@ -305,11 +157,15 @@
                             Equipo visitante
                         </label>
 
-                        <select name="away_team_id" class="form-select" required>
+                        <select name="away_team_id" class="form-select team-select" required>
                             <option value="">Selecciona visitante</option>
 
                             @foreach($teams as $team)
-                                <option value="{{ $team->id }}" @selected(old('away_team_id') == $team->id)>
+                                <option
+                                    value="{{ $team->id }}"
+                                    data-competitions="{{ $team->seasons->pluck('competition_id')->unique()->implode(',') }}"
+                                    @selected(old('away_team_id') == $team->id)
+                                >
                                     {{ $team->name }}
                                 </option>
                             @endforeach
@@ -352,5 +208,64 @@
     </section>
 </main>
 
+<script>
+    const competitionSelect = document.getElementById('competition_id');
+    const seasonSelect = document.getElementById('season_id');
+    const teamSelects = document.querySelectorAll('.team-select');
+
+    function filterSeasonsByCompetition() {
+        const selectedCompetition = competitionSelect.value;
+        const options = seasonSelect.querySelectorAll('option');
+
+        options.forEach((option) => {
+            if (!option.value) {
+                option.hidden = false;
+                return;
+            }
+
+            option.hidden = selectedCompetition
+                ? option.dataset.competition !== selectedCompetition
+                : false;
+        });
+
+        if (seasonSelect.selectedOptions[0]?.hidden) {
+            seasonSelect.value = '';
+        }
+    }
+
+    function filterTeamsByCompetition() {
+        const selectedCompetition = competitionSelect.value;
+
+        teamSelects.forEach((select) => {
+            const options = select.querySelectorAll('option');
+
+            options.forEach((option) => {
+                if (!option.value) {
+                    option.hidden = false;
+                    return;
+                }
+
+                const competitions = option.dataset.competitions?.split(',') ?? [];
+
+                option.hidden = selectedCompetition
+                    ? !competitions.includes(selectedCompetition)
+                    : false;
+            });
+
+            if (select.selectedOptions[0]?.hidden) {
+                select.value = '';
+            }
+        });
+    }
+
+    function filterFormByCompetition() {
+        filterSeasonsByCompetition();
+        filterTeamsByCompetition();
+    }
+
+    competitionSelect.addEventListener('change', filterFormByCompetition);
+
+    filterFormByCompetition();
+</script>
 </body>
 </html>

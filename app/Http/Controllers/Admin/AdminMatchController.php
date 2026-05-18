@@ -8,7 +8,7 @@ use App\Models\MatchModel;
 use App\Models\Season;
 use App\Models\Team;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
+
 
 class AdminMatchController extends Controller
 {
@@ -24,10 +24,12 @@ class AdminMatchController extends Controller
 
     public function create()
     {
+        $teams = Team::with('seasons')->orderBy('name')->get();
+
         return view('admin.matches.create', [
             'competitions' => Competition::orderBy('name')->get(),
             'seasons' => Season::orderByDesc('start_year')->get(),
-            'teams' => Team::orderBy('name')->get(),
+            'teams' => $teams,
         ]);
     }
 
@@ -46,10 +48,15 @@ class AdminMatchController extends Controller
             'kickoff_at' => ['required', 'date', 'after:now'],
         ]);
 
+        $season = Season::where('id', $validated['season_id'])
+            ->where('competition_id', $validated['competition_id'])
+            ->firstOrFail();
+
         MatchModel::create([
             'thestatsapi_id' => 'manual_' . now()->format('YmdHis') . '_' . $validated['home_team_id'] . '_' . $validated['away_team_id'],
+            'source' => 'manual',
             'competition_id' => $validated['competition_id'],
-            'season_id' => $validated['season_id'],
+            'season_id' => $season->id,
             'matchday' => $validated['matchday'],
             'home_team_id' => $validated['home_team_id'],
             'away_team_id' => $validated['away_team_id'],
