@@ -2,7 +2,7 @@
 
 <p align="center">
 
-![FutDataLab Logo](docs/assets/futdatalab-logo.png)
+![FutDataLab Logo](docs/assets/Logo-con-fondo.png)
 
 </p>
 ## Descripción
