@@ -1,7 +1,7 @@
 # FutDataLab
 
 <p align="center">
-  <img src="docs/assets/futdatalab-logo.png" alt="FutDataLab Logo" width="220">
+  <img src="./docs/assets/futdatalab-logo.png" alt="FutDataLab Logo" width="220">
 </p>
 
 ## Descripción
